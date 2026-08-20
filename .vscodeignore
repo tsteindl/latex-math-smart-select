@@ -1,0 +1,13 @@
+.git/**
+.gitignore
+.vscode/**
+src/**
+test/**
+node_modules/**
+*.vsix
+esbuild.mjs
+tsconfig.json
+vitest.config.ts
+CLAUDE*
+dist/smoke.js
+dist/smoke.js.map

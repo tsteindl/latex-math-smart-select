@@ -1,0 +1,26 @@
+# Dependencies and build output
+/node_modules/
+/dist/
+/*.vsix
+/*.tgz
+/*.tsbuildinfo
+/coverage/
+
+# VS Code integration-test installations and profiles
+/.vscode-test/
+
+# Local environment and tool caches
+.env
+.env.*
+!.env.example
+.eslintcache
+*.log
+
+# OS/editor leftovers
+.DS_Store
+Thumbs.db
+*.tmp
+*~
+
+# Local project notes (not part of the extension)
+/CLAUDE (2).md

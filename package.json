@@ -1,0 +1,65 @@
+{
+  "name": "latex-math-smart-select",
+  "displayName": "LaTeX Math Smart Select",
+  "description": "AST-aware Expand Selection for mathematical and structural LaTeX.",
+  "version": "0.0.2",
+  "publisher": "local",
+  "private": true,
+  "license": "UNLICENSED",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/tsteindl/latex-math-smart-select.git"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Other"
+  ],
+  "keywords": [
+    "latex",
+    "math",
+    "selection",
+    "smart select"
+  ],
+  "activationEvents": [
+    "onLanguage:latex",
+    "onLanguage:tex"
+  ],
+  "main": "./dist/extension.js",
+  "extensionKind": [
+    "workspace"
+  ],
+  "capabilities": {
+    "virtualWorkspaces": {
+      "supported": true
+    },
+    "untrustedWorkspaces": {
+      "supported": true
+    }
+  },
+  "scripts": {
+    "check": "tsc --noEmit",
+    "compile": "node esbuild.mjs",
+    "watch": "node esbuild.mjs --watch",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:smoke": "node esbuild.mjs && node esbuild.mjs --smoke && node test/run-smoke.mjs",
+    "test:smoke:workshop": "node esbuild.mjs && node esbuild.mjs --smoke && node test/run-smoke.mjs --with-latex-workshop",
+    "vscode:prepublish": "npm run check && npm run test && npm run compile",
+    "package": "vsce package --out latex-math-smart-select-0.0.2.vsix"
+  },
+  "dependencies": {
+    "latex-utensils": "7.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^18.19.0",
+    "@types/vscode": "^1.85.0",
+    "@vscode/test-electron": "3.1.0",
+    "@vscode/vsce": "^3.9.1",
+    "esbuild": "^0.25.9",
+    "typescript": "^5.9.2",
+    "vitest": "^3.2.4"
+  }
+}
