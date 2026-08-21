@@ -1,0 +1,594 @@
+\chapter{Methodology}
+\label{sec:methodology}
+Section \ref{sec:theory:numerical-results} showed that the entangled protocol outperforms the separable protocol 
+in the relevant resource-limited regime. 
+We therefore use the entangled estimator as the basis for the adaptive strategies studied in this chapter.
+
+
+We now consider the case of an unknown phase $\phi$, for which 
+only the order of magnitude is known, specifically:
+\begin{align} \label{eq:phi-unif}
+\phi \sim \mathcal U(\phi_\text{min}, \phi_\text{max}),
+\end{align}
+where $\mathcal U$ denotes a uniform distribution.
+
+% As previously mentioned, the cost of simulating a quantum circuit is defined
+The experimental resource cost is quantified by
+\begin{align}
+    C = N \cdot m,
+\end{align}
+where $N$ is the number of phase-gate uses and $m$ is the number of circuit repetitions.
+% Unless stated otherwise, we first consider a fixed budget of $10\,000$. 
+We call a single run \emph{converged} if its
+estimate satisfies $|\phi - \hat\phi| < \epsilon$, and we characterize an algorithm by its
+\emph{convergence rate}, i.e.\ the fraction of independent runs that converge.
+Two metrics are reported: the convergence rate achieved within the fixed budget of $10\,000$,
+and the budget required for the convergence rate to exceed $90\%$.
+First a low-precision regime $\epsilon = 10^{-3}$ is considered and then the setting
+is expanded to a high-precision regime $\epsilon \leq 10^{-4}$.
+
+An algorithm's performance is evaluated on an independent seed at $R=40\,000$ trials.
+The adaptive algorithms presented in the sequel, depend on input parameters, e.g.
+exploration shots $m'$, safeguard $s$ (see below).
+These input parameters represent different invocations of the algorithms similar to parameters
+of a neural network and are found
+using a parameter grid search. To this aim, a grid of parameters is traversed, and a score (here, the \emph{convergence rate})
+of the invocation is tracked. The parameters with the highest score are de-biased -- meaning
+that they are evaluated again on an independent seed -- and the optimal config is chosen along with its score.
+Along with the score, diagnostics such as the share of the budget needed for exploration (see Chapter \ref{sec:results})
+are reported.
+
+The working assumption for the entangled protocol
+\begin{align}
+\phi \cdot N < \frac \pi 2,
+\end{align}
+together with the order of magnitude of $\phi$ defines both a minimum 
+and a maximum admissible value for $N$. 
+We define $N_\text{min}$ and $N_\text{max}$ as the smallest and largest
+admissible values of $N$, respectively. In our case, $\phi \in [0.01,0.1]$ implies
+$N \in \{15, \ldots, 157\}$.
+We define $N_\text{opt}$ as the largest $N$ 
+that satisfies the condition $\phi N < \pi/2$ for the (unknown) true value of $\phi$.
+
+\begin{algorithm}
+    \caption{Simulate $\hat \phi$ using the maximally entangled protocol}
+    \label{alg:simulate}
+    \begin{algorithmic}
+        \Procedure{Simulate}{\textit{$N$}, \textit{$m$}}
+        \State Run the maximally entangled quantum metrology circuit with $N$ qubits 
+        independently \textit{$m$} times and record the outcomes $\{o_i\}_{i=1}^m$
+        \State $\hat p_0 \gets$ fraction of "0"s in $\{o_i\}_{i=1}^m$
+        \State $\hat\phi \gets \frac 1 N \arccos(\sqrt{\hat p_0})$
+        \State \Return $\hat\phi$
+        \EndProcedure
+    \end{algorithmic}
+\end{algorithm}
+
+Consider the process described in Algorithm \ref{alg:simulate}. It is similar to
+Algorithm \ref{alg:simulate-protocol}; now, however, the true value of $\phi$ is unknown
+and only its order of magnitude is known.
+As in Algorithm \ref{alg:simulate-protocol}, we can directly sample from a binomial
+distribution to efficiently simulate the protocol.
+
+The goal of the following sections is to design and compare adaptive strategies 
+that allocate the available budget between $N$ and $m$ in order to identify 
+a suitable value of $N$ and achieve the desired accuracy with minimal 
+experimental cost.
+
+
+These strategies build on the following observations from the previous sections:
+\begin{itemize}
+    \item The entangled protocol serves as the base algorithm.
+    \item Larger values of $N$ lead to more efficient resource utilization 
+    with respect to total cost.
+    \item Overshooting $N_\text{opt}$ violates the assumptions underlying the 
+    estimator, and leads to invalid estimates.
+    \item When $N_\text{opt}$ is exceeded, the estimates $\hat\phi$ tend
+    towards zero due to the structure of the estimator (Equation (\ref{eq:est-conv})).
+\end{itemize}
+
+We now present the strategies for allocating the budget between $N$ and $m$, starting from a
+non-adaptive baseline and progressively adding adaptivity.
+
+\section{Brute force baseline strategy}
+\label{sec:results:low-prec:brute-force}
+The first and most basic algorithm relies exclusively on the entangled protocol.
+We initialize $N$ to $N_\text{min}=\lfloor\pi/(2\phi_\text{max})\rfloor$, the largest value that is guaranteed
+not to overshoot $N_\text{opt}$ for any admissible $\phi$: since $N_\text{opt}=\lfloor\pi/(2\phi)\rfloor$ grows
+as $\phi$ shrinks, we have $N_\text{opt}\geq N_\text{min}$ throughout the interval, with equality at $\phi=\phi_\text{max}$.
+We then choose the largest number of shots $m$ such that the budget constraint
+is satisfied. Algorithm \ref{alg:brute-force} summarizes the procedure; a Python implementation of this
+algorithm and all following ones can be found in Appendix \ref{app:appendix}.
+
+% For the brute-force algorithm, the share of simulations that converged within a budget of $10\,000$ was $56.20\%$, and the budget
+% needed for more than $90\%$ of trials to converge was $45\,868$. These values serve as the baseline against which we compare all subsequent algorithms.
+
+% \setcounter{algorithm}{-1}
+% \setcounter{algorithm}{0}
+
+\begin{algorithm}
+    \caption{Estimate $\phi$ using ``Brute force''}
+    \label{alg:brute-force}
+    \begin{algorithmic}
+        \Procedure{SimulatePhiBruteForce}{\textit{budget}, $\phi_\text{max}$}
+        \State $N_\text{min} \gets \frac {\pi} {2 \phi_\text{max}}$
+        \State $\textit{m} \gets \lfloor \textit{budget} / N_\text{min}\rfloor$
+        \State $\hat \phi \gets \Call{Simulate}{N_\text{min}, m}$
+        \State \Return $\hat\phi$
+        \EndProcedure
+    \end{algorithmic}
+\end{algorithm}
+
+\section{Adaptive algorithms}
+\label{sec:results:algorithms}
+
+\subsection{Linear search}
+\label{sec:results:low-prec:linear-search}
+For our second algorithm we introduce a two-phase adaptive strategy.
+We allocate part of the budget to estimate $N_\text{opt}$ and use the 
+remaining budget to estimate $\phi$.
+In this algorithm (Algorithm \ref{alg:linear-search}) we perform a linear
+search over $N$ using the property described in Equation~(\ref{eq:est-conv}): once $N_\text{opt}$ is overshot,
+the estimates $\hat\phi$ tend toward zero. We
+calculate the cumulative mean of our estimates and keep incrementing $N$.
+When the cumulative mean has been steadily decreasing for a fixed number of iterations 
+(lookback window $l$), we deduce that we have overshot $N_\text{opt}$ and 
+backtrack to the last entry before overshooting.
+
+We note that the cumulative mean stopping condition for finding $N_\text{opt}$ is 
+heuristic and does not provide formal guarantees. 
+However, it yields good results in numerical experiments, being able 
+to reliably determine an overshoot with very few ``exploration'' shots.
+% A parameter grid search revealed that a low number of exploration shots is sufficient for linear search: the choice
+% $m'=10$ (exploration shots) and $l=1$ (lookback window) already yields satisfactory results.
+% Appendix \ref{app:optimal-params} lists additional winning parameters for the subsequent experiments.
+The parameters $m', l$ and $s$ control the number of exploration shots, the lookback window, and the safety margin, respectively. 
+% Their values are selected by grid search; the selected parameters are listed in Appendix \ref{app:optimal-params}.
+Note that incrementing $N$ by more than $1$ in each iteration can be advantageous, especially when the interval
+$\{N_\text{min},\ldots, N_\text{max}\}$ is large.
+% The parameters $m'=10$ (exploration shots) and 
+% $l=5$ (lookback window) were determined via parameter grid search.
+
+% For Algorithm \ref{alg:linear-search} the share of simulations that converged within a
+% budget of $10\,000$ was $56.6\%$ and the average budget needed for more than $90\%$ of 
+% trials to converge was $43\,218$, providing a slight improvement over the brute force strategy in both cases.
+
+
+\begin{algorithm}
+    \caption{Estimate $\phi$ using Linear Search}
+    \label{alg:linear-search}
+    \begin{algorithmic}
+        \Procedure{SimulatePhiLinearSearch}{\textit{budget}, $\phi_\text{min}, \phi_\text{max}, \textit{m}', \textit{l}, \textit{s}$}
+        \State $N_\text{max} \gets \frac {\pi} {2 \phi_\text{min}},
+        \qquad N_\text{min} \gets \frac{\pi} {2\phi_\text{max}},
+        \qquad N \gets N_\text{min}$ 
+        % \Comment{Initialize $N$ to $N_\text{min}$}
+        \State $\bar \phi \gets \infty,
+        \qquad i \gets 0,
+        \qquad B_\text{used} \gets 0$
+        \Comment{Initialize cumulative mean, counter variable}
+        \State Initialize empty list $\hat\phi_\text{list}$
+        
+        % \While {\textbf{true}}
+        \While {sufficient budget available}
+           \State $\hat \phi \gets \Call{Simulate}{N, \textit{m}'},
+            \qquad B_\text{used} \gets B_\text{used} + m' N$
+            
+            \State Append $\hat\phi$ to $\hat\phi_\text{list}$
+
+            \State Calculate arithmetic mean $\bar\phi'$ of $\hat\phi_\text{list}$
+            \If {$\bar \phi' < \bar \phi$}
+                \State $i \gets i + 1$ \Comment{Update counter variable}
+            \Else  
+                \State $i \gets 0$
+            \EndIf
+
+            \State $\bar \phi \gets \bar \phi'$
+            \If {$i \geq l$} \Comment{Average estimates have been steadily decreasing $l$ times}
+                \State $N \gets N - l$ \Comment{Backtrack to last $N$ before overshooting $N_\text{opt}$}
+                \State \textbf{break}
+            \ElsIf {$N \geq N_\text{max}$}
+                \State \textbf{break}
+            \Else 
+                \State $N \gets N + 1$
+            \EndIf
+        \EndWhile
+
+        \State 
+        $N^* \gets N - s$
+        \Comment{Reduce $N$ by safeguard to avoid overshooting}
+
+        \State $m \gets \lfloor (\textit{budget} - B_\text{used}) / N^*\rfloor$
+        \Comment{Calculate shots such that remaining budget is exhausted}
+        \State $\hat \phi \gets \Call{Simulate}{N^*, m}$
+
+        \State \Return $\hat\phi$
+        \EndProcedure
+    \end{algorithmic}
+\end{algorithm}
+
+\subsection{Binary search}
+\label{sec:results:low-prec:binary-search}
+% Building on the idea of the previous algorithm, we now consider using a binary 
+% search strategy on $N$. Instead of incrementing $N$, we use a
+% divide-and-conquer approach, repeatedly updating $N$ to the midpoint of the set
+% $\{N_\text{min},\ldots, N_\text{max}\}$ while keeping track of the most recent upper 
+% and lower bounds.
+% Due to the rapid changes of $N$ that the binary search strategy would introduce, 
+% the cumulative mean with the lookback window from the previous algorithm will no longer work.
+% Instead, we rely on a different condition.
+Linear search may require many exploration steps when the admissible interval $\{N_\text{min},\ldots, N_\text{max}\}$ is large. 
+To reduce this overhead, we also consider a binary-search strategy that repeatedly tests the midpoint of the remaining interval.
+Unlike linear search, binary search changes $N$ by large jumps. 
+The cumulative-mean criterion used above is therefore no longer meaningful, 
+because successive estimates are obtained at substantially different values of $N$.
+
+We instead decide whether the current $N$ has overshot $N_\text{opt}$ by comparing the current estimate $\hat\phi$ with a lower
+confidence threshold derived from an initial pilot estimate $\hat\phi_0$.
+Assuming that the number of exploration shots $m'$ and initial number of phase gates $N_0$ are large enough, 
+such that $\hat\phi_0\approx \phi$, we can write with Lemma~\ref{lemma:asymp-dist-est}:
+\begin{align} 
+    \label{eq:dist-of-pilot}
+    \hat\phi_0 \mid \phi \approx \mathcal{N}\!\left(\phi, \frac{1}{4m' N_0^2}\right),
+\end{align}
+assuming the estimator has not overshot.
+
+Figure~\ref{fig:dist-phase-est} illustrates this approximation for representative values of $\phi$. Already for $m=400$, the simulated 
+sampling distribution is visually close to the corresponding normal approximation.
+
+Since the true value of $\phi$ is unknown, we use an initial pilot estimate $\hat\phi_0$ as a proxy for the mean  and compute a lower threshold $\phi_1$ satisfying
+\begin{align}
+    \mathbb{P}\!\left(\hat\phi \leq \phi_1\right) = \alpha,
+\end{align}
+for example $\alpha=0.05$, meaning that $\hat\phi$ exceeds $\phi_1$ with probability $0.95$.
+If the estimate obtained at the current midpoint falls below this threshold, 
+we classify the midpoint as an overshoot and update the upper bound; otherwise we update the lower bound.
+The value $\phi_1$ is computed with the inverse normal CDF (the percentage point function); we use \texttt{scipy.stats.norm.ppf} \cite{2020SciPy-NMeth}.
+Because the true mean $\phi$ is replaced by the pilot estimate $\hat\phi_0$, this criterion should be understood as a heuristic decision rule 
+rather than a rigorous confidence guarantee.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.9\textwidth]{fig/dist_phase_est.png}
+    \caption{Approximate sampling distribution of estimator $\hat\phi$ for fixed $N=N_\text{min}$ 
+    and three representative values of $\phi\in [\phi_\text{min}, \phi_\text{max}]$, 
+    shown for different numbers of shots $m$. 
+    The histograms are compared with the corresponding asymptotic normal approximations.
+    For $m=400$, the simulated distributions are already visually close to the normal approximation,
+    motivating the threshold criterion used in the binary-search strategy.}
+    \label{fig:dist-phase-est}
+\end{figure}
+
+\subsubsection{Safeguard for $N$}\label{sec:safeguard-subroutine}
+As in Section \ref{sec:results:low-prec:linear-search}, the binary search procedure leaves us with a guess $N_\text{guess}$ of the $N_\text{opt}$, 
+and a remaining budget $B = B_\text{total} - B_\text{exploration}$.
+For linear search, we just decreased this value by a constant safety margin to reduce the chance of overshooting
+\begin{align}
+    N^* = N - s.
+\end{align}
+% However, in the current setting we are able to devise a better safeguard, by considering the asymptotic distributions of 
+% $\hat\phi\mid \phi$ and $\phi\mid \hat\phi_0$.
+However, in the following we will derive a statistical safeguard that takes into account the asymptotic distribution of our estimate.
+The statistical safeguard requires a pilot estimate. We denote this reference estimate by $\hat\phi_\text{p}$, the number of phase gates 
+at which it was obtained by $N_\text{p}$, and its asymptotic variance by
+\begin{align}
+    \sigma^2_p = \frac{1}{4m_p N^2_p}.
+\end{align}
+The concrete choices of $(\hat\phi_{p}, N_p, m_p)$ for Binary Search are specified below.
+
+The following theorem allows us to reason about the asymptotic distribution of $\phi$ given the pilot estimate $\hat\phi_p$.
+\begin{theorem}\label{thm:asympt-dist-given-pilot}
+    Let $\phi$ be drawn from a uniform prior $\phi\sim\mathcal U (a, b)$, and $\hat\phi_p$ a pilot estimate
+    at number of phase gates $N_p$ and sufficiently large exploration shots $m_p$ such that it fulfills:
+    \begin{align}
+    \hat\phi_p \mid \phi \approx \mathcal N(\phi, \sigma_p^2), \qquad \sigma^2_p = \frac{1}{4m_pN^2_p}.
+    \end{align}
+    Then the distribution of $\phi \mid \hat\phi_p$ approaches a truncated normal distribution around $\hat\phi_p$
+    \begin{align}
+    \phi \mid \hat\phi_p \approx \text{TruncNorm}(\hat\phi_p, \sigma_p^2, [a, b]),
+    \end{align}
+    with $\sigma_p^2 = \frac{1}{4m_p N_p^2}$.
+\end{theorem}
+\begin{proof}
+    Recall Bayes' Theorem \cite{bayesEssaySolvingProblem1764} which allows us to express the PDF $p$ as
+    \begin{align}
+    p(\phi\mid \hat\phi_p) = \frac{p(\hat\phi_p \mid \phi)p(\phi)}{p(\hat\phi_p)} = \frac{p(\hat\phi_p \mid \phi)p(\phi)}{\int_{-\infty}^\infty p(\hat\phi_p \mid \phi')p(\phi')\, \mathrm{d}\phi'}.
+    \end{align}
+    Inserting for the PDFs implied by the working Gaussian assumption and (\ref{eq:phi-unif}), we obtain
+    \begin{align}
+    p(\phi\mid \hat\phi_p) &= \frac{\frac{1}{\sqrt{2 \pi \sigma_p^2}} \exp\left\{\frac{-(\hat\phi_p - \phi)^2}{2\sigma_p^2}\right\}\frac{1}{b-a} \mathbbm{1}_{[a,b]}(\phi)}{\displaystyle\int_{a}^{b} \frac{1}{\sqrt{2 \pi \sigma_p^2}} \exp\left\{\frac{-(\hat\phi_p - \phi')^2}{2\sigma_p^2}\right\} \frac{1}{b-a}\, \mathrm{d}\phi'} \\
+    &=\frac{\frac{1}{\sqrt{2 \pi \sigma_p^2}} \exp\left\{\frac{-(\phi - \hat\phi_p)^2}{2\sigma_p^2}\right\}}{\displaystyle\int_{a}^{b} \frac{1}{\sqrt{2 \pi \sigma_p^2}} \exp\left\{\frac{-(\hat\phi_p - \phi')^2}{2\sigma_p^2}\right\} \, \mathrm{d}\phi'} \mathbbm{1}_{[a,b]}(\phi)
+    \end{align}
+    where we have used that 
+    \begin{align}
+    (\hat\phi_p - \phi)^2 = (\phi - \hat\phi_p)^2,
+    \end{align}
+    which allows us to interpret the expression as the PDF of a truncated normal distribution with mean $\hat\phi_p$, 
+    variance $\sigma_p^2$, and support $[a,b]$, concluding the proof.
+\end{proof}
+
+Theorem \ref{thm:asympt-dist-given-pilot} can be used to derive the optimal, safe $N^*$, which maximizes the probability of the estimator
+not overshooting and the algorithm converging.
+
+\begin{theorem}\label{thm:stat-safeguard}
+    Let $\phi$ and $\hat\phi_p$ as above and
+    let $P_\text{valid}^{(N)}$ be the probability that the estimator is valid, i.e. of the following event:
+    \begin{align}
+        N \phi < \pi/2,
+    \end{align}
+    and $P_\text{acc}^{(N)}$ the probability of our estimator error to be small given it is correct, i.e. of the event:
+    \begin{align}
+        | \phi - \hat\phi | < \epsilon \mid N\phi < \pi/2.
+    \end{align}
+    Then, the optimal number of phase gates $N^*$ that maximizes the approximate probability of obtaining 
+    a valid and accurate estimate is given as
+    \begin{align}
+    N^* &= \underset{N'=N_\text{min},\ldots,N_\text{max}}{\operatorname{arg\,max}} P_\text{valid}^{(N')} \cdot P_\text{acc}^{(N')}\\
+        &= \underset{N'=N_\text{min},\ldots,N_\text{max}}{\operatorname{arg\,max}} F_{\hat\phi_p, \sigma_p^2; [a, b]}\left(\frac{\pi}{2N'}\right) \left[1 - 2\Phi\left(\frac{-\epsilon}{\sigma(N')}\right)\right],
+    \end{align}
+    where $F_{\hat\phi_p, \sigma_p^2; [a, b]}$ denotes the CDF of the truncated normal distribution, $\Phi$ denotes the CDF of the standard normal distribution,
+    and $\sigma(N')$ is given as
+    \begin{align}
+        \sigma(N') = \frac{1}{2 \sqrt{m(N')} N'} = \frac{1}{2 N'\sqrt{\lfloor B / N'\rfloor}}.
+    \end{align}
+\end{theorem}
+\begin{proof}
+    We start by expressing $P_\text{valid}^{(N)}$, the probability of our estimator to be valid, 
+    using the CDF of the truncated normal distribution $F_{\hat\phi_p, \sigma_p^2; [a, b]}$ (Theorem \ref{thm:asympt-dist-given-pilot})
+    \begin{align}
+    P_\text{valid}^{(N)} = \mathbb{P}(N \phi <\pi/2 \mid \hat\phi_p) 
+    = \mathbb{P}\left(\phi <\frac{\pi}{2N} \mid \hat\phi_p\right) 
+    = F_{\hat\phi_p,\sigma_p^2; [a, b]}\left(\frac{\pi}{2N}\right).
+    \end{align}
+    $P_\text{acc}^{(N)}$, the probability of our estimate to be accurate, can be rewritten as
+    \begin{align}
+        P_\text{acc}^{(N)} = \mathbb{P}(|\phi - \hat\phi | < \epsilon \mid N\phi < \pi/2,\hat\phi_p)
+        % = \mathbb{P}(\phi - \hat\phi < \epsilon) \mathbb{P}(-(\phi - \hat\phi) < \epsilon)
+        = \mathbb{P}(-\epsilon < \hat\phi - \phi < \epsilon \mid \hat\phi_p)
+    \end{align}
+    By Lemma \ref{lemma:asymp-dist-est}, $\hat\phi$ is normally distributed around $\phi$ meaning that $\hat\phi-\phi$ 
+    is a centered normal distribution and thus symmetric across $0$. Hence, we can calculate
+    \begin{align}
+        P_\text{acc}^{(N)}
+        = \mathbb{P}(-\epsilon < \hat\phi - \phi < \epsilon \mid \hat\phi_p)
+        = 1 - 2\mathbb{P}(\hat\phi - \phi < -\epsilon \mid \hat\phi_p)
+        = 1 - 2 \Phi(-\epsilon / \sigma),
+    \end{align}
+    where 
+    \begin{align}
+        \sigma = \frac{1}{2 \sqrt{m(N)} N} = \frac{1}{2 \sqrt{\lfloor B / N\rfloor} N}.
+    \end{align}
+    Note that the remaining shots $m(N)$ are a function of $N$ and are chosen such that they exhaust the available budget $B$.
+
+    % As we want $N^*$ to maximize both probabilities it is chosen as the $N$ that maximizes their product
+    To trade off validity against accuracy, we maximize the product of both probabilities
+    \begin{align}
+        \mathbb{P}\left(N\phi < \pi/2, |\hat\phi - \phi| < \epsilon\right) = P_\text{valid}^{(N)} \cdot P_\text{acc}^{(N)}.
+    \end{align}
+    In other words
+    \begin{align}
+        N^* = \underset{N=N_\text{min},\ldots,N_\text{max}}{\operatorname{arg\,max}} P_\text{valid}^{(N)} \cdot P_\text{acc}^{(N)}.
+    \end{align}
+    Combining the results yields the claim.
+\end{proof}
+
+Algorithm \ref{alg:stat-safeguard-subroutine} implements a subroutine which is immediately suggested by Theorem \ref{thm:stat-safeguard}.
+Note that the subroutine requires no invocations of a quantum computer.
+We have used \texttt{scipy.stats.truncnorm.cdf} as an implementation of $F_{\mu, \sigma^2; [a, b]}$ and \texttt{scipy.special.ndtr} as an efficient 
+implementation for $\Phi$ \cite{2020SciPy-NMeth}.
+
+\begin{algorithm}
+    \caption{Statistical safeguard subroutine}
+    \label{alg:stat-safeguard-subroutine}
+    \begin{algorithmic}
+        \Procedure{StatisticalSafeguard}
+        {$B, N_{\text{min}}, N_{\text{max}},
+        \epsilon, \hat\phi_p, \sigma_p^2,
+        \phi_{\text{min}}, \phi_{\text{max}}$}
+            \State $N^* \gets N_{\text{min}},
+            \qquad P^* \gets 0$
+
+            \For{$N' = N_{\text{min}}, \ldots, N_{\text{max}}$}
+                \State $m \gets \left\lfloor B / N' \right\rfloor$
+                \State $\sigma \gets \dfrac{1}{2N'\sqrt{m}}$
+
+                \State $P_{\text{valid}}
+                \gets
+                F_{\hat\phi_p,\sigma_p^2;
+                [\phi_{\text{min}},\phi_{\text{max}}]}
+                \left(\dfrac{\pi}{2N'}\right)$
+
+                \State $P_{\text{acc}}
+                \gets
+                1 - 2\Phi\left(-\dfrac{\epsilon}{\sigma}\right)$
+
+                \State $P \gets P_{\text{valid}} \cdot P_{\text{acc}}$
+
+                \If{$P > P^*$}
+                    \State $P^* \gets P,
+                    \qquad N^* \gets N'$
+                \EndIf
+            \EndFor
+
+            \State \Return $N^*$
+        \EndProcedure
+    \end{algorithmic}
+\end{algorithm}
+
+
+\begin{algorithm}
+    \caption{Simulate $\phi$ using Binary Search}
+    \label{alg:binary-search}
+    \begin{algorithmic}
+        \Procedure{SimulatePhiBinarySearch}{\textit{budget}, $\phi_\text{min}, \phi_\text{max}, \textit{m}', \alpha, \epsilon$}
+        \State $N_\text{min} \gets \left\lfloor\frac{\pi}{2 \phi_\text{max}}\right\rfloor,
+        \qquad N_\text{max} \gets \left\lfloor\frac{\pi}{2 \phi_\text{min}}\right\rfloor,
+        \qquad N \gets N_\text{min}$
+
+        \State $\hat \phi \gets \Call{Simulate}{N, m'},
+        \qquad B_\text{used} \gets m' N$
+        % \State Update budget used
+
+        \State $\hat\phi_\text{acc} \gets \hat\phi,\qquad N_\text{acc} \gets N$ \Comment{Pilot: deepest probe not classified as an overshoot}
+
+        \State Calculate $\phi_1$ such that $\mathbb{P}\!\left(\hat\phi \leq \phi_1\right) = \alpha$, using $\hat\phi \sim \mathcal{N}\!\left(\hat\phi_\text{acc}, \tfrac{1}{4m'N^2}\right)$
+        \Comment{One-sided lower limit for safe estimates}
+        \State
+
+        \State $L \gets N_\text{min},\qquad U \gets N_\text{max}$ \Comment{Lower and upper bound for $N$}
+        \State $N \gets N + \lfloor (U-N)/2 \rfloor$ \Comment{Update $N$ to midpoint of the set $\{N,\ldots, U\}$}
+
+        \Do
+           \State \textbf{if} the next probe does not fit in the remaining budget \textbf{then break}
+           \State $\hat \phi \gets \Call{Simulate}{N, \textit{m}'},
+            \qquad B_\text{used} \gets B_\text{used} + m' N$
+
+        %    \State Update budget used
+
+           \State $N_\text{old} \gets N$ \Comment{Temporary $N$}
+
+           \If {$\hat \phi < \phi_1$}
+                \State $N \gets N - \lfloor (N - L)/2 \rfloor$ \Comment{Update $N$ to midpoint of the set $\{L,\ldots, N\}$}
+                \State $U \gets N_\text{old}$ \Comment{Update upper bound for $N$}
+           \Else
+                \State $\hat\phi_\text{acc} \gets \hat\phi, \qquad N_\text{acc} \gets N_\text{old}$ \Comment{Sharper pilot}
+                \State $N \gets N + \lfloor (U - N) / 2 \rfloor$ \Comment{Update $N$ to midpoint of the set $\{N, \ldots, U\}$}
+                \State $L \gets N_\text{old}$ \Comment{Update lower bound for $N$}
+                \State
+                \State Recompute $\phi_1$ using the updated value of $N$ and the corresponding variance
+           \EndIf
+
+        \doWhile {$N_\text{old} \neq N$}
+
+        \State
+        \State $\sigma_\text{acc}^2 \gets \frac{1}{4m'N_\text{acc}^2}$
+        \State $B_\text{rem} \gets \textit{budget} - B_\text{used}$
+        \State $N^* \gets \Call{StatisticalSafeguard}{B_\text{rem}, N_\text{min}, N_\text{max}, \epsilon, \hat\phi_\text{acc}, \sigma_\text{acc}^2, \phi_\text{min}, \phi_\text{max}}$
+
+        \State $m \gets \lfloor B_\text{rem} / N^*\rfloor$
+        \Comment{Calculate shots such that remaining budget is exhausted}
+        \State $\hat \phi \gets \Call{Simulate}{N^*, \textit{m}}$
+
+        \State \Return $\hat\phi$
+
+        \EndProcedure
+    \end{algorithmic}
+\end{algorithm}
+
+Algorithm \ref{alg:binary-search} summarizes Binary Search procedure. After obtaining an initial pilot estimate $\hat\phi_0$ 
+obtained using the safe lower limit $N_\text{min}$ and exploration shots $m'$, which are determined by parameter grid search, 
+we continuously try to bisect the interval of possible $N$.
+After the exploration procedure has stopped, we obtain the deepest probe not classified as an overshoot $\hat\phi_\text{acc}$, along with its induced
+asymptotic variance $1/(4m'N_\text{acc}^2)$.
+Since $N_\text{acc}$ generally increases during the search, this procedure produces a nominally
+sharper pilot than the opening estimate at $N_\text{min}$ and are thus better approximations for the statistical safeguard subroutine 
+(Algorithm \ref{alg:stat-safeguard-subroutine}). Our pilot estimate is thus given as
+\begin{align}
+    \hat\phi_p = \hat\phi_\text{acc}, \qquad N_p = N_\text{acc}, \qquad m_p = m'.
+\end{align}
+
+
+% Strictly speaking, \(\hat\phi_{\mathrm{acc}}\) is data-dependent because it is retained only after passing the overshoot test. 
+% Consequently, its distribution conditional on the complete search history is not exactly the Gaussian likelihood assumed in Theorem \ref{thm:asympt-dist-given-pilot}. 
+% We use the Gaussian distribution with variance \(1/(4m'N_{\mathrm{acc}}^2)\) as a plug-in approximation. 
+% The resulting depth rule should therefore be understood as the maximizer of an approximate success score rather than as an exact confidence guarantee.
+
+Although a deeper accepted probe has the smaller nominal variance
+\begin{align}
+\sigma^2_\text{acc} = \frac{1}{4m'N^2_\text{acc}},
+\end{align}
+$\hat\phi_\text{acc}$ is selected because it passed the overshoot test. Its conditional distribution is therefore not exactly Gaussian and may be 
+biased; moreover, a falsely accepted probe may already have overshot. 
+We nevertheless approximate it by
+\begin{align}
+    \hat\phi_\text{acc} \mid \phi \approx \mathcal N (\phi, \sigma^2_\text{acc}).
+\end{align}
+Thus, the statistical safeguard is a plug-in approximation that captures the increased nominal precision of deeper probes but ignores the effects of
+adaptive selection and false acceptance. Accordingly, $N^*$ maximizes an approximate success probability rather than providing an exact confidence guarantee.
+
+\subsection{Reverse engineering}
+\label{sec:results:low-prec:reverse-engineering}
+Similar to Algorithm \ref{alg:binary-search}, Reverse Engineering uses the pilot estimate $\hat\phi_0$ to infer $N_\text{guess}$, 
+an approximate optimal value $N_\text{opt}$.
+However, it uses the pilot estimate $\hat\phi_0$ to directly infer $N_\text{guess}$ in one guess rather than a sequence
+of guesses like linear and binary search.
+Hence, the generic pilot from Theorem \ref{thm:asympt-dist-given-pilot} is the initial estimate itself:
+\begin{align}
+    \hat\phi_p = \hat\phi_0, \qquad N_p = N_\text{min}, \qquad m_p = m'.
+\end{align}
+% Since $N_\text{opt}\approx\left\lfloor \frac{\pi}{2\phi}\right\rfloor$ we set
+% \begin{align}
+% N_\text{guess} = \left\lfloor \frac{\pi}{2\hat\phi_0}\right\rfloor,
+% \end{align}
+% and again use the statistical safeguard from Section \ref{sec:safeguard-subroutine} to compute $N^*$.
+% The remaining budget is then spent on a final estimate using this value of $N^*$.
+Direct inversion of the pilot estimate would give the naïve $N$:
+\begin{align}
+    N_\text{guess} = \left\lfloor \frac{\pi}{2\hat\phi_0}\right\rfloor.
+\end{align}
+This choice ignores the uncertainty of $\hat\phi_0$. Instead, Reverse Engineering supplies $(\hat\phi_0, N_\text{min}, m')$ to 
+the statistical safeguard from Section \ref{sec:safeguard-subroutine}, which evaluates the admissible $N$ and returns $N^*$.
+Thus, Reverse Engineering infers the exploitation depth from a single pilot rather than locating it through a sequential search.
+
+
+\begin{algorithm}
+    \caption{Estimate $\phi$ by ``Reverse engineering'' $N$}
+    \label{alg:reverse-engineering}
+    \begin{algorithmic}
+        \Procedure{SimulatePhiReverseEngineer}{\textit{budget}, $\phi_\text{min}, \phi_\text{max}, \textit{m}', \epsilon$}
+        \State $N_\text{min} \gets \left\lfloor\frac{\pi}{2 \phi_\text{max}}\right\rfloor,
+        \qquad N_\text{max} \gets \left\lfloor\frac{\pi}{2 \phi_\text{min}}\right\rfloor$
+
+        % \State $\hat \phi_0 \gets \Call{Simulate}{N_\text{min}, \textit{m}'}$
+        \State $\hat \phi_0 \gets \Call{Simulate}{N_\text{min}, \textit{m}'},
+            \qquad B_\text{used} \gets m' N_\text{min}$
+        \State $\sigma_0^2 \gets \frac{1}{4m'N_\text{min}^2}$
+        % \State $b \gets \textit{m}' \cdot N_\text{min}$
+        % \State Update budget used
+
+        % \State $N_\text{guess} \gets \left\lfloor \frac {\pi} {2  \hat\phi_0}\right\rfloor$ \Comment{Infer $N$ from $\hat\phi_0$}
+
+        \State $B_\text{rem} \gets \textit{budget} - B_\text{used}$
+        \State $N^* \gets \Call{StatisticalSafeguard}{B_\text{rem}, N_\text{min}, N_\text{max}, \epsilon, \hat\phi_0, \sigma_0^2, \phi_\text{min}, \phi_\text{max}}$
+
+
+        \State $m \gets \lfloor B_\text{rem} / N^*\rfloor$
+        \Comment{Shots that exhaust remaining budget}
+        \State $\hat \phi \gets \Call{Simulate}{N^*, \textit{m}}$ 
+
+        \State \Return $\hat\phi$
+
+        \EndProcedure
+    \end{algorithmic}
+\end{algorithm}
+
+
+% The complete procedure is summarized in Algorithm \ref{alg:reverse-engineering}.
+% Empirically, $m'=95$ was found to provide a suitable trade-off between
+% exploration cost and estimation accuracy for the first experiment.
+% As a safeguard against overshooting,
+% we reduce the inferred $N_\text{opt}$ by $20\%$ ($C=0.8$).
+
+% Note that the algorithm's performance strongly depends on the accuracy of the initial estimate.
+% Consequently, achieving higher precision requirements may require substantially larger values of $m'$ (see Table \ref{tab:opt-param-second-tab}).
+
+% TODO is this paragraph sufficiently mentioned in results?
+
+% The share of simulations that converged within a budget of $10\,000$ was $60.30\%$. 
+% Achieving convergence in more than $90\%$ of simulations required an average budget of $37\,197$.
+% Compared to the brute-force approach, this method achieves a higher convergence rate within
+% the fixed budget and requires substantially less budget for $>90\%$ of trials to converge, and thus
+% dominates both the baseline and all previous approaches.
+
+
+%  and requires a smaller budget to reach $95\%$ convergence.
+
+% If we relax the requirement that the budget of $10\,000$ must not be exceeded, we 
+% can optimize the budget needed for $95\%$ of simulations to converge, by choosing
+% a higher number of exploration shots $m'=700$.
+% In this setting, the share of simulations that converged within a budget of $10\,000$ 
+% was $0.00\%$. However, the budget required to achieve convergence in more than $95\%$ 
+% of simulations was reduced to approximately 
+% % $54\,000$.
+% ????.
+% Incremental direct-PDF pipeline benchmark: comment-only source edit.

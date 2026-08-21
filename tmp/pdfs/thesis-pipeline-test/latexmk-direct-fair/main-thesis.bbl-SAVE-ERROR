@@ -1,0 +1,618 @@
+% $ biblatex auxiliary file $
+% $ biblatex bbl format version 3.2 $
+% Do not modify the above lines!
+%
+% This is an auxiliary file used by the 'biblatex' package.
+% This file may safely be deleted. It will be recreated by
+% biber as required.
+%
+\begingroup
+\makeatletter
+\@ifundefined{ver@biblatex.sty}
+  {\@latex@error
+     {Missing 'biblatex' package}
+     {The bibliography requires the 'biblatex' package.}
+      \aftergroup\endinput}
+  {}
+\endgroup
+
+
+\refsection{0}
+  \datalist[entry]{nty/global//global/global}
+    \entry{giovannettiQuantumMetrology2006}{article}{}
+      \name{author}{3}{}{%
+        {{hash=66fcb193a88a5437214d71986d88e057}{%
+           family={Giovannetti},
+           familyi={G\bibinitperiod},
+           given={Vittorio},
+           giveni={V\bibinitperiod}}}%
+        {{hash=501c0933970931f080455b29b43e560d}{%
+           family={Lloyd},
+           familyi={L\bibinitperiod},
+           given={Seth},
+           giveni={S\bibinitperiod}}}%
+        {{hash=f37f709832bd576552b54dc18d6a251a}{%
+           family={Maccone},
+           familyi={M\bibinitperiod},
+           given={Lorenzo},
+           giveni={L\bibinitperiod}}}%
+      }
+      \strng{namehash}{55dab2ecd31d549b05f1d6fdb89ff1ae}
+      \strng{fullhash}{1e703c613f5bf0ac95e47293a318cefb}
+      \strng{bibnamehash}{1e703c613f5bf0ac95e47293a318cefb}
+      \strng{authorbibnamehash}{1e703c613f5bf0ac95e47293a318cefb}
+      \strng{authornamehash}{55dab2ecd31d549b05f1d6fdb89ff1ae}
+      \strng{authorfullhash}{1e703c613f5bf0ac95e47293a318cefb}
+      \field{sortinit}{G}
+      \field{sortinithash}{32d67eca0634bf53703493fb1090a2e8}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{abstract}{We point out a general framework that encompasses most cases in which quantum effects enable an increase in precision when estimating a parameter (quantum metrology). The typical quantum precision-enhancement is of the order of the square root of the number of times the system is sampled. We prove that this is optimal and we point out the different strategies (classical and quantum) that permit to attain this bound.}
+      \field{day}{3}
+      \field{eprinttype}{arXiv}
+      \field{issn}{0031-9007, 1079-7114}
+      \field{journaltitle}{Physical Review Letters}
+      \field{langid}{english}
+      \field{month}{1}
+      \field{number}{1}
+      \field{shortjournal}{Phys. Rev. Lett.}
+      \field{title}{Quantum Metrology}
+      \field{urlday}{3}
+      \field{urlmonth}{1}
+      \field{urlyear}{2026}
+      \field{volume}{96}
+      \field{year}{2006}
+      \field{dateera}{ce}
+      \field{urldateera}{ce}
+      \field{pages}{010401}
+      \range{pages}{1}
+      \verb{doi}
+      \verb 10.1103/PhysRevLett.96.010401
+      \endverb
+      \verb{eprint}
+      \verb quant-ph/0509179
+      \endverb
+      \verb{file}
+      \verb C:\Users\tobia\Zotero\storage\FBB533IQ\Giovannetti et al. - 2006 - Quantum metrology.pdf
+      \endverb
+      \verb{urlraw}
+      \verb http://arxiv.org/abs/quant-ph/0509179
+      \endverb
+      \verb{url}
+      \verb http://arxiv.org/abs/quant-ph/0509179
+      \endverb
+      \keyw{Quantum Physics}
+    \endentry
+    \entry{hervasQuantumCramerRaoBound2025}{article}{}
+      \name{author}{6}{}{%
+        {{hash=7a0195fc9449b95428a411310702567e}{%
+           family={Hervas},
+           familyi={H\bibinitperiod},
+           given={J.\bibnamedelimi R.},
+           giveni={J\bibinitperiod\bibinitdelim R\bibinitperiod}}}%
+        {{hash=62811238459aaa78ef5e6331217e4993}{%
+           family={Goldberg},
+           familyi={G\bibinitperiod},
+           given={A.\bibnamedelimi Z.},
+           giveni={A\bibinitperiod\bibinitdelim Z\bibinitperiod}}}%
+        {{hash=ea482070a92fc3f58a9ef35e69288a2d}{%
+           family={Sanz},
+           familyi={S\bibinitperiod},
+           given={A.\bibnamedelimi S.},
+           giveni={A\bibinitperiod\bibinitdelim S\bibinitperiod}}}%
+        {{hash=ece615f0bafa405b28b24978d22bcb8b}{%
+           family={Hradil},
+           familyi={H\bibinitperiod},
+           given={Z.},
+           giveni={Z\bibinitperiod}}}%
+        {{hash=db58050739196fce16d2ea56e4e79e94}{%
+           family={Řeháček},
+           familyi={Ř\bibinitperiod},
+           given={J.},
+           giveni={J\bibinitperiod}}}%
+        {{hash=0f00142f246071d6f61bd588bf819c6a}{%
+           family={Sánchez-Soto},
+           familyi={S\bibinithyphendelim S\bibinitperiod},
+           given={L.\bibnamedelimi L.},
+           giveni={L\bibinitperiod\bibinitdelim L\bibinitperiod}}}%
+      }
+      \strng{namehash}{9015783aa73087bc783733a0bd7aad83}
+      \strng{fullhash}{163c932385fe98772b976c171c8f1ce2}
+      \strng{bibnamehash}{163c932385fe98772b976c171c8f1ce2}
+      \strng{authorbibnamehash}{163c932385fe98772b976c171c8f1ce2}
+      \strng{authornamehash}{9015783aa73087bc783733a0bd7aad83}
+      \strng{authorfullhash}{163c932385fe98772b976c171c8f1ce2}
+      \field{sortinit}{H}
+      \field{sortinithash}{23a3aa7c24e56cfa16945d55545109b5}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{abstract}{The quantum Cramér-Rao bound (QCRB) stands as a cornerstone of quantum metrology. Yet, akin to its classical counterpart, it provides only local information and overlooks higher-order details. We leverage the theory of higher-order asymptotics to circumvent these issues, providing corrections to the performance of estimators beyond the QCRB. While the QCRB often yields a whole family of optimal states and several optimal measurements, our approach allows us to identify optimal states and measurements within the family that are otherwise equivalent according to the QCRB alone; these are requisite for optimal metrology before reaching the asymptotic limit. These results are especially pertinent when dealing with unitary processes.}
+      \field{day}{10}
+      \field{issn}{0031-9007, 1079-7114}
+      \field{journaltitle}{Physical Review Letters}
+      \field{langid}{english}
+      \field{month}{1}
+      \field{number}{1}
+      \field{shortjournal}{Phys. Rev. Lett.}
+      \field{title}{Beyond the {{Quantum Cramér-Rao Bound}}}
+      \field{urlday}{10}
+      \field{urlmonth}{1}
+      \field{urlyear}{2026}
+      \field{volume}{134}
+      \field{year}{2025}
+      \field{dateera}{ce}
+      \field{urldateera}{ce}
+      \field{pages}{010804}
+      \range{pages}{1}
+      \verb{doi}
+      \verb 10.1103/PhysRevLett.134.010804
+      \endverb
+      \verb{file}
+      \verb C:\Users\tobia\Zotero\storage\47WF4B4N\Hervas et al. - 2025 - Beyond the Quantum Cramér-Rao Bound.pdf
+      \endverb
+      \verb{urlraw}
+      \verb https://link.aps.org/doi/10.1103/PhysRevLett.134.010804
+      \endverb
+      \verb{url}
+      \verb https://link.aps.org/doi/10.1103/PhysRevLett.134.010804
+      \endverb
+    \endentry
+    \entry{kimbleConversionConventionalGravitationalwave2001}{article}{}
+      \name{author}{5}{}{%
+        {{hash=aea70dd628dc6535ce5213ef85f63855}{%
+           family={Kimble},
+           familyi={K\bibinitperiod},
+           given={H.\bibnamedelimi J.},
+           giveni={H\bibinitperiod\bibinitdelim J\bibinitperiod}}}%
+        {{hash=6246006486aa4f55a80efddc774ef379}{%
+           family={Levin},
+           familyi={L\bibinitperiod},
+           given={Yuri},
+           giveni={Y\bibinitperiod}}}%
+        {{hash=803b9142ff01df971df3f27f8a479763}{%
+           family={Matsko},
+           familyi={M\bibinitperiod},
+           given={Andrey\bibnamedelima B.},
+           giveni={A\bibinitperiod\bibinitdelim B\bibinitperiod}}}%
+        {{hash=09e928bef0c66042b777c23f5eb91c00}{%
+           family={Thorne},
+           familyi={T\bibinitperiod},
+           given={Kip\bibnamedelima S.},
+           giveni={K\bibinitperiod\bibinitdelim S\bibinitperiod}}}%
+        {{hash=0fe267a4a78c8139b7c535d4571f5aab}{%
+           family={Vyatchanin},
+           familyi={V\bibinitperiod},
+           given={Sergey\bibnamedelima P.},
+           giveni={S\bibinitperiod\bibinitdelim P\bibinitperiod}}}%
+      }
+      \strng{namehash}{f2ca855a4e9cd7629b289280e093e982}
+      \strng{fullhash}{5edd995e63f3dc6cac5730764ccd7556}
+      \strng{bibnamehash}{5edd995e63f3dc6cac5730764ccd7556}
+      \strng{authorbibnamehash}{5edd995e63f3dc6cac5730764ccd7556}
+      \strng{authornamehash}{f2ca855a4e9cd7629b289280e093e982}
+      \strng{authorfullhash}{5edd995e63f3dc6cac5730764ccd7556}
+      \field{sortinit}{K}
+      \field{sortinithash}{c02bf6bff1c488450c352b40f5d853ab}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{day}{26}
+      \field{issn}{0556-2821, 1089-4918}
+      \field{journaltitle}{Physical Review D}
+      \field{langid}{english}
+      \field{month}{12}
+      \field{number}{2}
+      \field{shortjournal}{Phys. Rev. D}
+      \field{title}{Conversion of Conventional Gravitational-Wave Interferometers into Quantum Nondemolition Interferometers by Modifying Their Input and/or Output Optics}
+      \field{urlday}{5}
+      \field{urlmonth}{1}
+      \field{urlyear}{2026}
+      \field{volume}{65}
+      \field{year}{2001}
+      \field{dateera}{ce}
+      \field{urldateera}{ce}
+      \field{pages}{022002}
+      \range{pages}{1}
+      \verb{doi}
+      \verb 10.1103/PhysRevD.65.022002
+      \endverb
+      \verb{file}
+      \verb C:\Users\tobia\Zotero\storage\9V2YCA6U\KIMprd02.pdf
+      \endverb
+      \verb{urlraw}
+      \verb https://link.aps.org/doi/10.1103/PhysRevD.65.022002
+      \endverb
+      \verb{url}
+      \verb https://link.aps.org/doi/10.1103/PhysRevD.65.022002
+      \endverb
+    \endentry
+    \entry{koflerQuantumInformationa}{article}{}
+      \name{author}{1}{}{%
+        {{hash=acbf6dd7fe3cb96eec1b4f3c88f74098}{%
+           family={Kofler},
+           familyi={K\bibinitperiod},
+           given={Johannes},
+           giveni={J\bibinitperiod}}}%
+      }
+      \strng{namehash}{acbf6dd7fe3cb96eec1b4f3c88f74098}
+      \strng{fullhash}{acbf6dd7fe3cb96eec1b4f3c88f74098}
+      \strng{bibnamehash}{acbf6dd7fe3cb96eec1b4f3c88f74098}
+      \strng{authorbibnamehash}{acbf6dd7fe3cb96eec1b4f3c88f74098}
+      \strng{authornamehash}{acbf6dd7fe3cb96eec1b4f3c88f74098}
+      \strng{authorfullhash}{acbf6dd7fe3cb96eec1b4f3c88f74098}
+      \field{sortinit}{K}
+      \field{sortinithash}{c02bf6bff1c488450c352b40f5d853ab}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{langid}{english}
+      \field{title}{Quantum {{Information}} Lecture notes}
+      \field{year}{2024}
+      \field{dateera}{ce}
+      \verb{file}
+      \verb C:\Users\tobia\Zotero\storage\YE4MCTNG\Kofler - Quantum Information.pdf
+      \endverb
+    \endentry
+    \entry{liuQuantumFisherInformation2020a}{article}{}
+      \name{author}{4}{}{%
+        {{hash=83f95dca7c81df3fe67380769eb0321c}{%
+           family={Liu},
+           familyi={L\bibinitperiod},
+           given={Jing},
+           giveni={J\bibinitperiod}}}%
+        {{hash=35ca89174ab3041ceb5f75e8df5c20b2}{%
+           family={Yuan},
+           familyi={Y\bibinitperiod},
+           given={Haidong},
+           giveni={H\bibinitperiod}}}%
+        {{hash=d27b4de620c1f709c5ddc02e3287028d}{%
+           family={Lu},
+           familyi={L\bibinitperiod},
+           given={Xiao-Ming},
+           giveni={X\bibinithyphendelim M\bibinitperiod}}}%
+        {{hash=ea754572f9097ae22e72016aec93058b}{%
+           family={Wang},
+           familyi={W\bibinitperiod},
+           given={Xiaoguang},
+           giveni={X\bibinitperiod}}}%
+      }
+      \strng{namehash}{e5bd7c7d70238c2c10b0a197391b05cd}
+      \strng{fullhash}{0c44c81ef3017fe81c6ca7ff0c400270}
+      \strng{bibnamehash}{0c44c81ef3017fe81c6ca7ff0c400270}
+      \strng{authorbibnamehash}{0c44c81ef3017fe81c6ca7ff0c400270}
+      \strng{authornamehash}{e5bd7c7d70238c2c10b0a197391b05cd}
+      \strng{authorfullhash}{0c44c81ef3017fe81c6ca7ff0c400270}
+      \field{sortinit}{L}
+      \field{sortinithash}{7c47d417cecb1f4bd38d1825c427a61a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{abstract}{Quantum Fisher information matrix (QFIM) is a core concept in theoretical quantum metrology due to the significant importance of quantum Crame´rRao bound in quantum parameter estimation. However, studies in recent years have revealed wide connections between QFIM and other aspects of quantum mechanics, including quantum thermodynamics, quantum phase transition, entanglement witness, quantum speed limit and non-Markovianity. These connections indicate that QFIM is more than a concept in quantum metrology, but rather a fundamental quantity in quantum mechanics. In this paper, we summarize the properties and existing calculation techniques of QFIM for various cases, and review the development of QFIM in some aspects of quantum mechanics apart from quantum metrology. On the other hand, as the main application of QFIM, the second part of this paper reviews the quantum multiparameter Cram´er-Rao bound, its attainability condition and the associated optimal measurements. Moreover, recent developments in a few typical scenarios of quantum multiparameter estimation and the quantum advantages are also thoroughly discussed in this part.}
+      \field{day}{17}
+      \field{eprintclass}{quant-ph}
+      \field{eprinttype}{arXiv}
+      \field{issn}{1751-8113, 1751-8121}
+      \field{journaltitle}{Journal of Physics A: Mathematical and Theoretical}
+      \field{langid}{english}
+      \field{month}{1}
+      \field{number}{2}
+      \field{shortjournal}{J. Phys. A: Math. Theor.}
+      \field{title}{Quantum {{Fisher}} Information Matrix and Multiparameter Estimation}
+      \field{urlday}{4}
+      \field{urlmonth}{1}
+      \field{urlyear}{2026}
+      \field{volume}{53}
+      \field{year}{2020}
+      \field{dateera}{ce}
+      \field{urldateera}{ce}
+      \field{pages}{023001}
+      \range{pages}{1}
+      \verb{doi}
+      \verb 10.1088/1751-8121/ab5d4d
+      \endverb
+      \verb{eprint}
+      \verb 1907.08037
+      \endverb
+      \verb{file}
+      \verb C:\Users\tobia\Zotero\storage\9CRTV76Z\Liu et al. - 2020 - Quantum Fisher information matrix and multiparameter estimation.pdf
+      \endverb
+      \verb{urlraw}
+      \verb http://arxiv.org/abs/1907.08037
+      \endverb
+      \verb{url}
+      \verb http://arxiv.org/abs/1907.08037
+      \endverb
+      \keyw{Quantum Physics}
+    \endentry
+    \entry{parisQuantumEstimationQuantum2008}{article}{}
+      \name{author}{1}{}{%
+        {{hash=d70417701093cf59beb6249a09c5e6a1}{%
+           family={Paris},
+           familyi={P\bibinitperiod},
+           given={Matteo\bibnamedelimb G.\bibnamedelimi A.},
+           giveni={M\bibinitperiod\bibinitdelim G\bibinitperiod\bibinitdelim A\bibinitperiod}}}%
+      }
+      \list{publisher}{1}{%
+        {arXiv}%
+      }
+      \strng{namehash}{d70417701093cf59beb6249a09c5e6a1}
+      \strng{fullhash}{d70417701093cf59beb6249a09c5e6a1}
+      \strng{bibnamehash}{d70417701093cf59beb6249a09c5e6a1}
+      \strng{authorbibnamehash}{d70417701093cf59beb6249a09c5e6a1}
+      \strng{authornamehash}{d70417701093cf59beb6249a09c5e6a1}
+      \strng{authorfullhash}{d70417701093cf59beb6249a09c5e6a1}
+      \field{sortinit}{P}
+      \field{sortinithash}{ff3bcf24f47321b42cb156c2cc8a8422}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{abstract}{Several quantities of interest in quantum information, including entanglement and purity, are nonlinear functions of the density matrix and cannot, even in principle, correspond to proper quantum observables. Any method aimed to determine the value of these quantities should resort to indirect measurements and thus corresponds to a parameter estimation problem whose solution, i.e the determination of the most precise estimator, unavoidably involves an optimization procedure. We review local quantum estimation theory and present explicit formulas for the symmetric logarithmic derivative and the quantum Fisher information of relevant families of quantum states. Estimability of a parameter is defined in terms of the quantum signal-to-noise ratio and the number of measurements needed to achieve a given relative error. The connections between the optmization procedure and the geometry of quantum statistical models are discussed. Our analysis allows to quantify quantum noise in the measurements of non observable quantities and provides a tools for the characterization of signals and devices in quantum technology.}
+      \field{title}{Quantum Estimation for Quantum Technology}
+      \field{urlday}{5}
+      \field{urlmonth}{1}
+      \field{urlyear}{2026}
+      \field{version}{3}
+      \field{year}{2008}
+      \field{dateera}{ce}
+      \field{urldateera}{ce}
+      \verb{doi}
+      \verb 10.48550/ARXIV.0804.2981
+      \endverb
+      \verb{file}
+      \verb C:\Users\tobia\Zotero\storage\IRNTYDQG\Paris - 2008 - Quantum estimation for quantum technology.pdf
+      \endverb
+      \verb{urlraw}
+      \verb https://arxiv.org/abs/0804.2981
+      \endverb
+      \verb{url}
+      \verb https://arxiv.org/abs/0804.2981
+      \endverb
+      \keyw{FOS: Physical sciences,Quantum Physics (quant-ph)}
+    \endentry
+    \entry{petzINTRODUCTIONQUANTUMFISHER2011}{inproceedings}{}
+      \name{author}{2}{}{%
+        {{hash=0c68ba6d903393cb02316961beac8ef0}{%
+           family={PETZ},
+           familyi={P\bibinitperiod},
+           given={D.},
+           giveni={D\bibinitperiod}}}%
+        {{hash=4fdf2072da03b11339d1199a0b885a51}{%
+           family={GHINEA},
+           familyi={G\bibinitperiod},
+           given={C.},
+           giveni={C\bibinitperiod}}}%
+      }
+      \list{publisher}{1}{%
+        {WORLD SCIENTIFIC}%
+      }
+      \strng{namehash}{8ed208b36f47b3c92fdd182f5a72b4fe}
+      \strng{fullhash}{8ed208b36f47b3c92fdd182f5a72b4fe}
+      \strng{bibnamehash}{8ed208b36f47b3c92fdd182f5a72b4fe}
+      \strng{authorbibnamehash}{8ed208b36f47b3c92fdd182f5a72b4fe}
+      \strng{authornamehash}{8ed208b36f47b3c92fdd182f5a72b4fe}
+      \strng{authorfullhash}{8ed208b36f47b3c92fdd182f5a72b4fe}
+      \field{sortinit}{P}
+      \field{sortinithash}{ff3bcf24f47321b42cb156c2cc8a8422}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{Quantum {{Probability}} and {{Related Topics}}}
+      \field{month}{1}
+      \field{title}{{{INTRODUCTION TO QUANTUM FISHER INFORMATION}}}
+      \field{year}{2011}
+      \field{dateera}{ce}
+      \verb{doi}
+      \verb 10.1142/9789814338745_0015
+      \endverb
+      \verb{file}
+      \verb C:\Users\tobia\Zotero\storage\PRVGIIBP\PETZ und GHINEA - 2011 - INTRODUCTION TO QUANTUM FISHER INFORMATION.pdf
+      \endverb
+      \verb{urlraw}
+      \verb http://dx.doi.org/10.1142/9789814338745_0015
+      \endverb
+      \verb{url}
+      \verb http://dx.doi.org/10.1142/9789814338745_0015
+      \endverb
+    \endentry
+    \entry{sidhuTightBoundsSimultaneous2021}{article}{}
+      \name{author}{4}{}{%
+        {{hash=36188b5d59be28396cc231830926caf9}{%
+           family={Sidhu},
+           familyi={S\bibinitperiod},
+           given={Jasminder\bibnamedelima S.},
+           giveni={J\bibinitperiod\bibinitdelim S\bibinitperiod}}}%
+        {{hash=feae120bb92945da1bdf4c825469be8d}{%
+           family={Ouyang},
+           familyi={O\bibinitperiod},
+           given={Yingkai},
+           giveni={Y\bibinitperiod}}}%
+        {{hash=8d0c8d1ae5f95b7658accba7c342c4f3}{%
+           family={Campbell},
+           familyi={C\bibinitperiod},
+           given={Earl\bibnamedelima T.},
+           giveni={E\bibinitperiod\bibinitdelim T\bibinitperiod}}}%
+        {{hash=f8fb06a01546ae6be2c704ed20c2c847}{%
+           family={Kok},
+           familyi={K\bibinitperiod},
+           given={Pieter},
+           giveni={P\bibinitperiod}}}%
+      }
+      \strng{namehash}{e7f024ae05c5c85b74e50e54b5b4ab62}
+      \strng{fullhash}{7ecf65f9cff215798d963c4b246ade6d}
+      \strng{bibnamehash}{7ecf65f9cff215798d963c4b246ade6d}
+      \strng{authorbibnamehash}{7ecf65f9cff215798d963c4b246ade6d}
+      \strng{authornamehash}{e7f024ae05c5c85b74e50e54b5b4ab62}
+      \strng{authorfullhash}{7ecf65f9cff215798d963c4b246ade6d}
+      \field{sortinit}{S}
+      \field{sortinithash}{b164b07b29984b41daf1e85279fbc5ab}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{day}{11}
+      \field{issn}{2160-3308}
+      \field{journaltitle}{Physical Review X}
+      \field{langid}{english}
+      \field{month}{2}
+      \field{number}{1}
+      \field{shortjournal}{Phys. Rev. X}
+      \field{title}{Tight {{Bounds}} on the {{Simultaneous Estimation}} of {{Incompatible Parameters}}}
+      \field{urlday}{10}
+      \field{urlmonth}{1}
+      \field{urlyear}{2026}
+      \field{volume}{11}
+      \field{year}{2021}
+      \field{dateera}{ce}
+      \field{urldateera}{ce}
+      \field{pages}{011028}
+      \range{pages}{1}
+      \verb{doi}
+      \verb 10.1103/PhysRevX.11.011028
+      \endverb
+      \verb{file}
+      \verb C:\Users\tobia\Zotero\storage\ZBT28TGV\Sidhu et al. - 2021 - Tight Bounds on the Simultaneous Estimation of Incompatible Parameters.pdf
+      \endverb
+      \verb{urlraw}
+      \verb https://link.aps.org/doi/10.1103/PhysRevX.11.011028
+      \endverb
+      \verb{url}
+      \verb https://link.aps.org/doi/10.1103/PhysRevX.11.011028
+      \endverb
+    \endentry
+    \entry{tothQuantumMetrologyQuantum2014}{article}{}
+      \name{author}{2}{}{%
+        {{hash=a1488958fb0e40a1c1f690a320553ce7}{%
+           family={Tóth},
+           familyi={T\bibinitperiod},
+           given={Géza},
+           giveni={G\bibinitperiod}}}%
+        {{hash=985f00fb156e911f403433a647a4d8c6}{%
+           family={Apellaniz},
+           familyi={A\bibinitperiod},
+           given={Iagoba},
+           giveni={I\bibinitperiod}}}%
+      }
+      \list{publisher}{1}{%
+        {IOP Publishing}%
+      }
+      \strng{namehash}{1942c981163bf4fe80e689dfc0d69de0}
+      \strng{fullhash}{1942c981163bf4fe80e689dfc0d69de0}
+      \strng{bibnamehash}{1942c981163bf4fe80e689dfc0d69de0}
+      \strng{authorbibnamehash}{1942c981163bf4fe80e689dfc0d69de0}
+      \strng{authornamehash}{1942c981163bf4fe80e689dfc0d69de0}
+      \strng{authorfullhash}{1942c981163bf4fe80e689dfc0d69de0}
+      \field{sortinit}{T}
+      \field{sortinithash}{9af77f0292593c26bde9a56e688eaee9}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{issn}{1751-8121}
+      \field{journaltitle}{Journal of Physics A: Mathematical and Theoretical}
+      \field{month}{10}
+      \field{number}{42}
+      \field{title}{Quantum Metrology from a Quantum Information Science Perspective}
+      \field{volume}{47}
+      \field{year}{2014}
+      \field{dateera}{ce}
+      \field{pages}{424006}
+      \range{pages}{1}
+      \verb{doi}
+      \verb 10.1088/1751-8113/47/42/424006
+      \endverb
+      \verb{file}
+      \verb C:\Users\tobia\Zotero\storage\MU4G2W5F\Tóth und Apellaniz - 2014 - Quantum metrology from a quantum information science perspective.pdf
+      \endverb
+      \verb{urlraw}
+      \verb http://dx.doi.org/10.1088/1751-8113/47/42/424006
+      \endverb
+      \verb{url}
+      \verb http://dx.doi.org/10.1088/1751-8113/47/42/424006
+      \endverb
+    \endentry
+    \entry{wilkensQuantumCircuitLibrary2023}{software}{}
+      \name{author}{1}{}{%
+        {{hash=0edc9f4c86fdd7566779bb1f52e4ba5e}{%
+           family={Wilkens},
+           familyi={W\bibinitperiod},
+           given={Jadwiga},
+           giveni={J\bibinitperiod}}}%
+      }
+      \strng{namehash}{0edc9f4c86fdd7566779bb1f52e4ba5e}
+      \strng{fullhash}{0edc9f4c86fdd7566779bb1f52e4ba5e}
+      \strng{bibnamehash}{0edc9f4c86fdd7566779bb1f52e4ba5e}
+      \strng{authorbibnamehash}{0edc9f4c86fdd7566779bb1f52e4ba5e}
+      \strng{authornamehash}{0edc9f4c86fdd7566779bb1f52e4ba5e}
+      \strng{authorfullhash}{0edc9f4c86fdd7566779bb1f52e4ba5e}
+      \field{sortinit}{W}
+      \field{sortinithash}{4315d78024d0cea9b57a0c6f0e35ed0d}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{month}{1}
+      \field{title}{Quantum {{Circuit Library}}}
+      \field{version}{1.0.0}
+      \field{year}{2023}
+      \field{dateera}{ce}
+      \verb{urlraw}
+      \verb https://github.com/wilkensJ/drawio-library
+      \endverb
+      \verb{url}
+      \verb https://github.com/wilkensJ/drawio-library
+      \endverb
+    \endentry
+    \entry{zhengQuantumPhaseEstimation2022}{article}{}
+      \name{author}{4}{}{%
+        {{hash=211a615383ea24640f1d808eb3f5c5e1}{%
+           family={Zheng},
+           familyi={Z\bibinitperiod},
+           given={H.L.},
+           giveni={H\bibinitperiod}}}%
+        {{hash=24f7ae9311c3f7cbbdb10632b79856b5}{%
+           family={Ren},
+           familyi={R\bibinitperiod},
+           given={X.J.},
+           giveni={X\bibinitperiod}}}%
+        {{hash=92260edf3b6211aefedc2e8e883915fb}{%
+           family={Liu},
+           familyi={L\bibinitperiod},
+           given={P.},
+           giveni={P\bibinitperiod}}}%
+        {{hash=1fcb175993a3bb23298ff9fda992ff54}{%
+           family={Jin},
+           familyi={J\bibinitperiod},
+           given={G.R.},
+           giveni={G\bibinitperiod}}}%
+      }
+      \strng{namehash}{ed12d220a9ee390f33f0076b7bea4fd3}
+      \strng{fullhash}{6a1566c64a7a3df571c39eab9d0a827e}
+      \strng{bibnamehash}{6a1566c64a7a3df571c39eab9d0a827e}
+      \strng{authorbibnamehash}{6a1566c64a7a3df571c39eab9d0a827e}
+      \strng{authornamehash}{ed12d220a9ee390f33f0076b7bea4fd3}
+      \strng{authorfullhash}{6a1566c64a7a3df571c39eab9d0a827e}
+      \field{sortinit}{Z}
+      \field{sortinithash}{96892c0b0a36bb8557c40c49813d48b3}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{issn}{22113797}
+      \field{journaltitle}{Results in Physics}
+      \field{langid}{english}
+      \field{month}{12}
+      \field{shortjournal}{Results in Physics}
+      \field{title}{Quantum Phase Estimation with a General Binary-Outcome Measurement}
+      \field{urlday}{6}
+      \field{urlmonth}{1}
+      \field{urlyear}{2026}
+      \field{volume}{43}
+      \field{year}{2022}
+      \field{dateera}{ce}
+      \field{urldateera}{ce}
+      \field{pages}{106051}
+      \range{pages}{1}
+      \verb{doi}
+      \verb 10.1016/j.rinp.2022.106051
+      \endverb
+      \verb{file}
+      \verb C:\Users\tobia\Zotero\storage\EH4E84K9\Zheng et al. - 2022 - Quantum phase estimation with a general binary-outcome measurement.pdf
+      \endverb
+      \verb{urlraw}
+      \verb https://linkinghub.elsevier.com/retrieve/pii/S2211379722006659
+      \endverb
+      \verb{url}
+      \verb https://linkinghub.elsevier.com/retrieve/pii/S2211379722006659
+      \endverb
+    \endentry
+  \enddatalist
+\endrefsection
+\endinput
+

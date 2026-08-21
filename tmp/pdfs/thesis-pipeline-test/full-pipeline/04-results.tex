@@ -1,0 +1,345 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% 
+\cleardoubleoddpage%  Make sure to start each chapter on a new odd page
+
+\chapter{Results and discussion}
+\label{sec:results}
+
+
+
+% \section{Results and discussion}
+\section{Low-precision regime}
+\label{sec:results:low-prec:summary}
+Table \ref{tab:summary-low-prec} summarizes the performance of all algorithms
+under low-precision limited-resource constraints ($\epsilon=10^{-3}$).
+Optimal parameters found by grid search can be found in Table \ref{tab:opt-param-first-tab} in Appendix \ref{app:optimal-params}.
+
+\begin{table}[ht]
+\centering
+\caption{Summary of algorithm performance under low-precision constraints 
+$\epsilon=10^{-3}$ for $\phi\sim\mathcal{U}(0.01,0.1)$. 
+The table reports both the convergence rate at fixed budget $C=10{,}000$
+and the budget required to achieve \(>90\%\) convergence. 
+Improvement factors are computed relative to the brute force baseline.}
+\label{tab:summary-low-prec}
+\begin{tabular}{lcc}
+\toprule
+Algorithm
+& \makecell{Avg. \% converged \\ (budget = 10{,}000) \\ (\texttimes factor vs baseline)}
+& \makecell{Budget for $>90\%$ \\ convergence \\ (\texttimes factor vs baseline)} \\
+% & \makecell{Performance vs baseline (brute force)} \\
+\midrule
+
+A. \ref{alg:brute-force}: Brute force baseline
+& 56.20\% (\texttimes 1.0)
+& 45{,}868 (\texttimes 1.0) \\
+
+A. \ref{alg:linear-search}: Linear search
+& 56.6\% (\texttimes 1.007) 
+& 43{,}218 (\texttimes 1.06) \\
+
+A. \ref{alg:binary-search}: Binary search
+& 47.5\% (\texttimes 0.845)
+& 58{,}396 (\texttimes 0.79) \\
+
+A. \ref{alg:reverse-engineering}: Reverse Engineering
+& 60.30\% (\texttimes 1.073)
+& 37{,}197 (\texttimes 1.23) \\
+
+Separable protocol ($N=1$)
+& 15.7\% (\texttimes 0.279)
+& 683{,}132 (\texttimes 0.067)\\
+
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+The table shows that the separable protocol cannot compete with the approaches building
+on the entangled protocol
+% (Algorithms \ref{alg:brute-force} - \ref{alg:rev-eng-lite}).
+(Algorithms \ref{alg:brute-force} - \ref{alg:reverse-engineering}),
+as expected from the analysis in Section \ref{sec:theory}.
+Linear search is essentially tied with the baseline in the constrained-budget setting, while 
+Reverse Engineering (Algorithm \ref{alg:reverse-engineering})
+performs best.
+With respect to the second metric (the budget needed for more than $90\%$ of simulations
+to converge), all adaptive strategies except binary search beat the baseline.
+The poor performance of binary search in this setting indicates that the available budget is too small to compensate for its initial exploration phase.
+
+\section{Budget requirements at high reliability}
+The fixed-budget comparison in the previous section is useful for the low-resource regime, 
+but it only gives a partial view of the algorithms. 
+We therefore focus on the second metric: the budget required to achieve more than $90\%$ convergence. 
+This criterion is more informative for comparing algorithms in regimes where higher accuracy is required, 
+because it measures the resource cost needed to reach a prescribed reliability level.
+
+
+\begin{table}[ht]
+\centering
+\scriptsize
+\caption{Budget required to achieve $>90\%$ convergence for selected high-precision settings 
+$(\epsilon=10^{-4})$ and prior intervals. 
+Improvement factors are computed relative to the brute force baseline, with values larger than one indicating lower required budget.}
+\label{tab:summary-all}
+\begin{tabular}{l c c c}
+\toprule
+Algorithm
+% & \makecell{Budget\\ ($>90\%$ conv.) \\ (\texttimes factor vs baseline) \\ $\epsilon=10^{-3}$ \\ $\phi \sim \mathcal{U}(0.01,0.1)$}
+& \makecell{Budget\\ ($>90\%$ conv.) \\ (\texttimes factor vs baseline) \\ $\epsilon=10^{-4}$ \\ $\phi \sim \mathcal{U}(0.01,0.1)$}
+& \makecell{Budget\\ ($>90\%$ conv.) \\ (\texttimes factor vs baseline) \\ $\epsilon=10^{-4}$ \\ $\phi \sim \mathcal{U}(0.001,0.01)$}
+& \makecell{Budget\\ ($>90\%$ conv.) \\ (\texttimes factor vs baseline) \\ $\epsilon=10^{-4}$ \\ $\phi \sim \mathcal{U}(0.001,0.1)$} \\
+\midrule
+
+A. \ref{alg:brute-force}: Brute force baseline
+% & 45{,}868 (\texttimes 1.0)
+& 4,504,343	(\texttimes 1.0)
+& 440,367 (\texttimes 1.0)
+& 4,516,936 (\texttimes 1.0)
+\\
+
+A. \ref{alg:linear-search}: Linear search
+% & 43,218 (\texttimes 1.06)
+& 3,135,633 (\texttimes 1.44)
+& 416,087 (\texttimes 1.06)
+& 3,451,483 (\texttimes 1.31)
+\\
+
+A. \ref{alg:binary-search}: Binary search
+% & 58,396 (\texttimes 0.79)
+& 3,436,485 (\texttimes 1.31)
+& 800,957 (\texttimes 0.55)
+& 4,941,085 (\texttimes 0.91)
+\\
+
+A. \ref{alg:reverse-engineering}: Reverse Engineering
+% & 37,197 (\texttimes 1.23)
+& 2,890,389 (\texttimes 1.56)
+& 362,887 (\texttimes 1.21)
+& 2,911,267 (\texttimes 1.55)
+\\
+
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:summary-all} summarizes algorithm performance with respect to the
+second metric in the high-precision regime \(\epsilon=10^{-4}\).
+Compared with the low-precision setting in Table~\ref{tab:summary-low-prec},
+the adaptive advantage increases substantially when the tolerance is tightened.
+% Now both linear search and binary search can routinely provide an advantage over the baseline.
+% , reaffirming Figure \ref{fig:error-and-var-of-algos}.
+For the prior $\phi \sim \mathcal U(0.01,0.1)$, both linear search and binary search improve over the baseline. 
+Across the other high-precision settings, however, binary search remains less robust and can still underperform because of its exploration overhead. 
+The clear overall winner, however, is Reverse Engineering, which consistently provides a substantial improvement over the baseline
+and remains the most efficient method.
+
+Figures~\ref{fig:budget-comparison-s-curve} and~\ref{fig:error-and-var-of-algos}
+show the budget-dependent behavior behind the values in Table~\ref{tab:summary-all}.
+Table \ref{tab:robustness-across-thresholds} supplies additional details and 
+Table \ref{tab:opt-param-second-tab} shows the optimal parameters corresponding to the results in Table~\ref{tab:summary-all}.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{fig/fig_story_small.png}
+    \caption{Convergence versus budget: adaptive estimation reaches the same reliability at a lower budget, and the advantage increases with precision.}
+    \label{fig:budget-comparison-s-curve}
+\end{figure}
+
+Figure \ref{fig:budget-comparison-s-curve} shows the convergence behavior of all algorithms over different thresholds. 
+Reverse Engineering reaches each convergence threshold at the lowest budget, while  binary search only becomes viable at a certain minimum budget.
+At lower thresholds (e.g. $50\%$), the relative advantage of RE over BF is even greater than at $90\%$.
+The advantage grows as the precision requirement tightens (smaller $\epsilon$).
+Note that the horizontal axis is on a log-scale.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{fig/fig_error_small.png}
+    \caption{Estimator error and uncertainty over increasing budget for different precision levels $\varepsilon$.
+    Binary search requires a minimum budget for its initial exploration phase; the advantages over the baseline
+    emerge only at higher budgets and precision.}
+    \label{fig:error-and-var-of-algos}
+\end{figure}
+
+Figure~\ref{fig:error-and-var-of-algos} shows the corresponding behavior at the level of estimator error and uncertainty. 
+The same qualitative pattern appears: Reverse Engineering achieves lower error for a given budget, whereas binary search requires 
+a sufficiently large budget before its adaptive search phase pays off.
+
+The second data column of Table \ref{tab:summary-all} is the least favorable to our adaptive protocols, and instructively so. 
+Here the upper bound $\phi_\text{max}=0.01$ forces a large minimum $N_\text{min} = \lfloor\pi/(2 \phi_\text{max})\rfloor = 157$,
+so even the non-adaptive brute-force baseline already operates at high $N$ and near its per-shot precision limit. 
+The adaptive algorithms therefore have little headroom: reverse engineering still needs the least budget (\texttimes 1.21), 
+the smallest margin among the high-precision settings shown.
+The contrast with the third data column illustrates the opposite effect. Both priors share the same lower bound $\phi_\text{min} = 0.001$, 
+but the third extends up to $\phi_\text{max} = 0.1$, where $N_\text{min} = 15$. 
+There the baseline is limited to small $N$ and inefficient, so reverse engineering's freedom to select a much larger N per trial 
+yields a substantially larger advantage (\texttimes 1.55). 
+In short: the adaptive benefit grows as the upper bound $\phi_\text{max}$ increases and the minimum 
+$N_\text{min}=\lfloor\pi/(2\phi_\text{max})\rfloor$ correspondingly shrinks; 
+a small $N$ baseline leaves the most room for the adaptive protocols to exploit larger values of $N$.
+Binary search is the clear loser here (\texttimes 0.55): its confidence-bounded bisection spends much of the budget locating $N$ within an 
+already-large interval $[N_\text{min}, N_\text{max}]$, an overhead that is not repaid when $N_\text{min}$ is already high.
+
+\FloatBarrier % to make sure that figures do not spill into next subsection
+
+\section{Scaling with precision}
+We now isolate the effect of the precision requirement by fixing the prior to
+\begin{align}
+    \phi\sim\mathcal{U}(0.01,0.1)
+\end{align}
+and varying only the tolerance $\epsilon$.
+
+\begin{table}[ht]
+\centering
+\caption{Summary of algorithm performance under increasing precision constraints. $\phi\in\mathcal{U}(0.01, 0.1)$ @ $90\%$.}
+\label{tab:scaling-with-prec}
+\begin{tabular}{lccc}
+\toprule
+Precision $\epsilon$ 
+& Linear search
+& Binary search
+& Reverse Engineering \\
+\midrule
+
+$10^{-3}$	& 1.06\texttimes	& 0.79\texttimes &	1.23\texttimes \\
+$10^{-4}$	& 1.44\texttimes	& 1.31\texttimes &	1.56\texttimes \\
+$10^{-5}$	& 1.48\texttimes	& 1.59\texttimes &	1.72\texttimes \\
+$10^{-6}$	& 1.53\texttimes	& 1.54\texttimes &	1.72\texttimes \\
+$10^{-7}$	& 1.53\texttimes	& 1.54\texttimes &	1.72\texttimes \\
+$10^{-8}$	& 1.54\texttimes	& 1.54\texttimes &	1.72\texttimes \\
+
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.9\textwidth]{fig/fig_precision.png}
+    \caption{Advantage of adaptive strategies with increased precision requirements.}
+    \label{fig:scaling-with-precision}
+\end{figure}
+
+
+Table \ref{tab:scaling-with-prec} reports the high-precision results: the relative advantage of the adaptive strategies
+increases as the precision requirement tightens and plateaus at $\approx 1.72\times$ in the best case (Reverse Engineering).
+More detailed results can be found in Table \ref{tab:robustness-across-thresholds} in Appendix \ref{app:additional-results}.
+Figure \ref{fig:scaling-with-precision} further reinforces this, showing that, starting from a target precision of $\epsilon=10^{-4}$, 
+all adaptive strategies provide a significant advantage over the brute force baseline.
+
+% The mechanism behind this behavior is a per-trial advantage.
+% The brute-force baseline fixes $N=N_\text{min}$, so its estimator error is essentially
+% independent of the true value of $\phi$. The adaptive protocols instead choose $N$ in each trial as
+% \begin{align}
+% N \approx \frac \pi {2 \phi}.
+% \end{align}
+% Because the entangled estimator variance
+% scales as $1/(4mN^2)$ (Equation~(\ref{eq:qcrb-ent})), the adaptive circuit reaches the same
+% target error at a lower cost. 
+% Since the total resource cost is $C=Nm$, we have $m=C/N$. Hence
+% \begin{align}
+%     \operatorname{Var}(\hat\phi)
+%     \approx
+%     \frac{1}{4(C/N)N^2}
+%     =
+%     \frac{1}{4CN}.
+% \end{align}
+
+% The per-trial saving is of order 
+% \begin{align}
+%     \frac {\phi_\text{max}} {\phi},
+% \end{align}
+% and is
+% therefore large precisely when 
+% \begin{align}
+%     \phi\ll\phi_\text{max}.
+% \end{align}
+% This also explains the dependence on precision. 
+% For loose tolerances, the exploration phase consumes a non-negligible part of the total budget, 
+% especially for binary search. 
+% As $\epsilon$ decreases, the final estimation phase becomes increasingly expensive, 
+% so the fixed exploration overhead is amortized. 
+% The adaptive advantage therefore grows with precision and eventually plateaus once the final estimation phase dominates the total cost.
+
+The mechanism behind this behavior is a per-trial resource advantage. The fixed-$N$ baseline uses
+\begin{align}
+N = N_\text{min}
+=
+\left\lfloor \frac{\pi}{2\phi_\text{max}} \right\rfloor,
+\end{align}
+which is safe for every admissible value of $\phi$, but conservative whenever $\phi \ll \phi_\text{max}$. The adaptive protocols instead attempt to choose
+\begin{align}
+N \approx \frac{\pi}{2\phi}
+\end{align}
+in each trial.
+
+
+For admissible values of $N$, the entangled estimator variance scales as
+\begin{align}
+\operatorname{Var}(\hat\phi)
+\approx
+\frac{1}{4mN^2}
+\end{align}
+by Equation~(\ref{eq:qcrb-ent}). Since the total resource cost is $C = Nm$, we have $m = C/N$, and therefore
+\begin{align}
+\operatorname{Var}(\hat\phi)
+\approx
+\frac{1}{4(C/N)N^2}
+=
+\frac{1}{4CN}.
+\end{align}
+Thus, for a fixed target accuracy, the required budget scales approximately as
+\begin{align}
+C \propto \frac{1}{N}.
+\end{align}
+The budget improvement obtained by using an adaptive value $N_\text{adapt}$ instead of the fixed baseline value $N_\text{min}$ is therefore approximately
+\begin{align}
+\frac{C_\text{baseline}}{C_\text{adapt}}
+\approx
+\frac{N_\text{adapt}}{N_\text{min}}.
+\end{align}
+Substituting
+\begin{align}
+N_\text{adapt}
+\approx
+\frac{\pi}{2\phi},
+\qquad
+N_\text{min}
+\approx
+\frac{\pi}{2\phi_\text{max}},
+\end{align}
+gives
+\begin{align}
+\frac{C_\text{baseline}}{C_\text{adapt}}
+\approx
+\frac{\phi_\text{max}}{\phi}.
+\end{align}
+The adaptive advantage is therefore largest for small values of $\phi$, where the fixed baseline choice $N_\text{min}$ is most conservative.
+This argument is heuristic: it ignores exploration overhead, integer rounding of $N$, safety margins, and failures caused by overshooting. 
+It nevertheless explains the qualitative dependence observed in the simulations.
+
+This also explains the dependence on precision. 
+For loose tolerances, the exploration phase consumes a non-negligible part of the total budget, 
+especially for binary search. 
+As $\epsilon$ decreases, the final estimation phase becomes increasingly expensive, so the fixed exploration overhead is amortized. 
+The adaptive advantage therefore grows with precision and eventually plateaus once the final estimation phase dominates the total cost.
+
+
+\import{./}{04-broad-dist}
+
+
+\section{Scope and limitations}
+A few caveats should be kept in mind. First, all reported gains are \emph{budget ratios} at a
+fixed reliability, not asymptotic separations: given enough budget every protocol --- including the baseline 
+--- eventually converges, so any single fixed-budget margin shrinks at large budget
+(cf.\ Figure~\ref{fig:budget-comparison-s-curve}). Second, we assume a uniform prior over $\phi$
+whose order of magnitude is known; a scale-invariant (log-uniform) prior would place more mass on
+small $\phi$ and further favor the adaptive protocols, so our figures are conservative in that
+respect. Third, the adaptive advantage is inherited from the maximally entangled GHZ estimator,
+which is difficult to realise experimentally; the qualitative ranking should carry over to the
+sequential single-qubit protocol (Section~\ref{sec:theory:sequential}), but the absolute numbers
+would differ. Finally, Reverse Engineering degrades as the prior reaches $\phi_\text{max}\to\pi/2$
+(Section~\ref{sec:results:broad-dist}), where its single coarse initial estimate is unreliable;
+linear search is the robust choice in that regime.
+
+%% 
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

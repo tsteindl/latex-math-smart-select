@@ -1,0 +1,82 @@
+\section{``Reverse Engineering Lite'' Algorithm}
+\label{sec:results:low-prec:rev-eng-lite}
+
+\begin{algorithm}
+    \caption{Unreliable but cheap simulation of $\phi$ using ``Reverse engineering''}
+    \label{alg:rev-eng-lite}
+    \begin{algorithmic}
+        \Procedure{SimulatePhiReverseEngineerLite}{\textit{budget}, $\phi_\text{max}, \textit{m}', \textit{m}$}
+        \State $N_\text{min} \gets \frac {\pi} {2 \phi_\text{max}}$
+
+        \State $\hat \phi_0 \gets \Call{Simulate}{N_\text{min}, \textit{m}'}$
+
+        \State $N \gets \lfloor \frac {\pi} {2  \hat\phi_0} \rfloor$ \Comment{Reconstruct $N$ without a safeguard}
+
+        \State $\hat \phi \gets \Call{Simulate}{N, \textit{m}}$ 
+
+        \State \Return $\hat\phi$
+
+        \EndProcedure
+    \end{algorithmic}
+\end{algorithm}
+
+% \begin{algorithm}
+%     \caption{Unreliable but cheap simulation of $\phi$ using ``Reverse engineering''}
+%     \label{alg:rev-eng-lite}
+%     \begin{algorithmic}
+%         \Procedure{SimulatePhiReverseEngineerLite}{\textit{budget}, $\phi_\text{max}, \textit{m}'$}
+
+%         \State $\hat \phi \gets \Call{SimulatePhiReverseEngineer}{\textit{budget}, \phi_\text{max}, \textit{m}', C=1.0}$
+
+%         \State \Return $\hat\phi$
+
+%         \EndProcedure
+%     \end{algorithmic}
+% \end{algorithm}
+
+In this variant, we intentionally omit the safeguard used in Algorithm \ref{alg:reverse-engineering}, 
+accepting the risk of overshooting $N_\text{opt}$.
+If no overshoot occurs, the resulting estimator can achieve
+high accuracy even with a very small number of shots $m=10$. This procedure can be seen in Algorithm 
+\ref{alg:rev-eng-lite}. Notably, this algorithm's success probability is $29.60\%$ needing only a budget 
+of $2\,000$. 
+% While its maximum success rate is limited, it could be advantageous in settings 
+% with very constrained experimental budgets and is included here for completeness.
+This approach is particularly relevant for quantum metrology in the
+Noisy Intermediate-Scale Quantum (NISQ) regime \cite{Preskill_2018}, where limited coherence
+times, gate imperfections, and measurement noise severely constrain the
+available experimental resources, making fully fault-tolerant or highly
+adaptive protocols impractical. In such settings, low-cost estimation
+strategies with nonzero failure probability can be preferable to fully
+robust methods \cite{Preskill_2018}. 
+
+% Obviously, cloud-based quantum experiments
+% or time-constrained laboratory measurements, where only a small number of shots
+% can be performed and occasional failures can be tolerated might also benefit from 
+% this method.
+
+% Moreover, the method can be interpreted as a rapid coarse calibration
+% procedure, providing an inexpensive initial estimate of an unknown phase
+% that may subsequently be refined using more accurate (and costly)
+% protocols. Such coarse estimation steps are commonly employed in adaptive
+% phase estimation and quantum sensing, where an initial low-precision
+% estimate is used to select an appropriate interrogation time or measurement
+% setting \cite{Berry2009,Higgins2007,Giovannetti2011}.
+
+Concretely, an application might arise in frequency tracking and
+phase stabilization tasks, such as in atomic clocks or interferometric
+sensors, where one often requires only a quick, approximate estimate to
+maintain lock or avoid phase ambiguities \cite{ludlow2015opticalatomicclocks,Demkowicz_Dobrza_ski_2015, PhysRevX.5.021011}. 
+% In these scenarios, fast but
+% imprecise estimators can significantly reduce resource consumption while
+% still enabling stable operation.
+In these scenarios, estimators that yield highly accurate results when successful -- despite 
+a non-negligible probability of failure -- can significantly reduce resource consumption, 
+as unsuccessful runs can be tolerated or corrected within repeated feedback cycles while 
+still enabling stable operation.
+
+Finally, due to its minimal experimental and computational overhead, the
+algorithm is well suited for real-time and fixed-budget settings, such as
+cloud-based quantum experiments or time-constrained laboratory measurements,
+where only a small number of shots can be performed and occasional failures
+can be tolerated \cite{Preskill_2018}.

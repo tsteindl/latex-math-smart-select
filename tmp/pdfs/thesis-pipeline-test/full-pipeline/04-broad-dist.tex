@@ -1,0 +1,104 @@
+\section{Broad distributions}
+\label{sec:results:broad-dist}
+In practical quantum sensing applications such as Ramsey-type quantum magnetometry, 
+the unknown parameter is encoded in an accumulated phase that can span a wide dynamic range, 
+from very small values (high-precision regime) to larger values, when uncertainty is high \cite{slepnevPhaseEstimationAlgorithms2025a}. 
+This simultaneous requirement of high sensitivity to small phase shifts and robustness over a broad phase range motivates the use of 
+an experiment, where phase parameters are distributed according to very broad distributions, exceeding one or two orders of magnitude, e.g.
+\begin{align}
+    \phi\sim\mathcal U(0.01, \pi/2)
+\end{align}
+% Consequently, algorithms that perform well for broadly distributed phase parameters are directly relevant for real-world implementations 
+% of quantum sensors and interferometric measurement protocols. 
+% TODO include this again?
+
+
+
+% \begin{table}[ht]
+% \centering
+% \scriptsize
+% \caption{Summary of algorithm performance for broad distributions.
+% Table shows the average share (in $\%$) of simulations to converge i.e. achieve an absolute error: $|\phi-\hat\phi|<\epsilon$.}
+% \label{tab:summary-broad}
+% \begin{tabular}{l c c c c c}
+% \toprule
+% Algorithm
+% & \makecell{Avg. $\%$ converged \\ (\texttimes factor vs baseline) \\ (budget=$10{,}000$) \\ $\epsilon=10^{-3}$ \\ $\phi \sim \mathcal{U}(0.01,\pi/2)$}
+% & \makecell{Avg. $\%$ converged \\ (\texttimes factor vs baseline) \\ (budget=$10{,}000$) \\ $\epsilon=10^{-3}$ \\ $\phi \sim \mathcal{U}(0.01,\pi/4)$}
+% & \makecell{Avg. $\%$ converged \\ (\texttimes factor vs baseline) \\ (budget=$10{,}000$) \\ $\epsilon=10^{-3}$ \\ $\phi \sim \mathcal{U}(0.01,\pi/8)$}
+% & \makecell{Avg. $\%$ converged \\ (\texttimes factor vs baseline) \\ (budget=$10{,}000$) \\ $\epsilon=10^{-3}$ \\ $\phi \sim \mathcal{U}(0.01,\pi/16)$} \\
+% \midrule
+
+% A. \ref{alg:brute-force}: Brute force
+% & 15.8\% (\texttimes 1.0)
+% & 22.1\% (\texttimes 1.0)
+% & 30.8\% (\texttimes 1.0)
+% & 42.5\% (\texttimes 1.0)
+% \\
+
+% A. \ref{alg:linear-search}: L-search
+% & 18.7\% (\texttimes 1.18)
+% & 24.4\% (\texttimes 1.10)
+% & 32.1\% (\texttimes 1.04)
+% & 43.0\% (\texttimes 1.01)
+% \\
+
+% A. \ref{alg:binary-search}: B-search
+% & 13.1\% (\texttimes 0.83)
+% & 18.4\% (\texttimes 0.83)
+% & 26.0\% (\texttimes 0.84)
+% & 37.0\% (\texttimes 0.87)
+% \\
+
+% A. \ref{alg:reverse-engineering}: Rev. Eng.
+% & 16.2\% (\texttimes 1.03)
+% & 25.1\% (\texttimes 1.14)
+% & 39.0\% (\texttimes 1.27)
+% & 50.2\% (\texttimes 1.18)
+% \\
+% \bottomrule
+% \end{tabular}
+% \end{table}
+
+\begin{table}[ht]
+\centering
+\caption{Summary of algorithm performance for broad distributions $\phi\sim\mathcal{U}(0.01,\pi/2)$ at $\epsilon=10^{-3}$: 
+average share of simulations that converge, by budget. 
+Linear search dominates at every budget while reverse engineering plateaus.}
+\label{tab:broad-pi2}
+\begin{tabular}{rcccc}
+\toprule
+Budget $C=N\cdot m$ & Brute force & Linear search & Binary search & Reverse engineering \\
+\midrule
+15{,}243 & 19.8\% & \textbf{23.0\%} & 17.5\% & 19.0\% \\
+34{,}362 & 28.9\% & \textbf{34.7\%} & 27.4\% & 24.6\% \\
+77{,}459 & 42.0\% & \textbf{47.4\%} & 40.9\% & 29.7\% \\
+174{,}608 & 59.3\% & \textbf{65.8\%} & 59.0\% & 34.4\% \\
+393{,}597 & 79.0\% & \textbf{83.2\%} & 77.4\% & 37.3\% \\
+887{,}240 & 94.0\% & \textbf{95.1\%} & 92.0\% & 38.1\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{fig/fig_broad.png}
+    \caption{Performance comparison of algorithms in a broad distribution setting. 
+    Linear search now dominates all other approaches while RE plateaus.
+    RE disadvantage fades with smaller $\phi_\text{max}$.}
+    \label{fig:broad-dist}
+\end{figure}
+
+Table \ref{tab:broad-pi2} and Figure \ref{fig:broad-dist} report performance for the broad prior $\phi\sim\mathcal U(0.01,\pi/2)$.
+Here $\phi_\text{max}$ is large, so $N_\text{min}$ is very small ($\phi_\text{max}=\pi/2$ implies $N_\text{min}=1$),
+which especially penalizes the non-adaptive brute-force baseline.
+Linear search now dominates at every budget, beating both the baseline and reverse engineering by a widening margin.
+Reverse engineering, by contrast, plateaus at roughly $38\%$ and does not improve further, no matter how large the budget.
+The reason is that reverse engineering infers $N\approx\pi/(2\hat\phi_0)$ from a single initial estimate taken at $N_\text{min}=1$,
+which is extremely coarse: a small error in $\hat\phi_0$ is amplified into a large error in the inferred $N$, so the protocol
+overshoots, the estimator aliases ($N\phi>\pi/2$), and those trials never converge.
+Linear search instead walks $N$ upward with an overshoot test, avoiding this single-shot mistake, and therefore
+thrives precisely where reverse engineering fails.
+The effect is strongest at $\phi_\text{max}=\pi/2$ and fades as $\phi_\text{max}$ shrinks: a larger $N_\text{min}$ gives reverse
+engineering a more reliable first estimate, so it recovers and eventually wins again for the narrower priors used elsewhere in this work.

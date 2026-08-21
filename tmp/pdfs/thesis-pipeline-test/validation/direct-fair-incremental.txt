@@ -1,0 +1,2332 @@
+                                   Author
+                                   Tobias Steindl
+                                   12024183
+
+                                   Submission
+                                   Institute for
+                                   Integrated Circuits and
+                                   Quantum Computing
+Evaluating adaptive                Thesis Supervisor
+
+quantum metrology                  Univ.-Prof. Dr.
+                                   Richard Küng, M.Sc. ETH
+
+
+protocols for parameter            Assistant Thesis Supervisor
+                                   DIin Nina Brandl
+
+
+search under resource              August 2026
+
+
+
+constraints
+
+
+
+
+Bachelor’s Thesis
+to confer the academic degree of
+
+Bachelor of Science
+in the Bachelor’s Program
+
+Computer Science
+
+
+
+
+                                   JOHANNES KEPLER
+                                   UNIVERSITY LINZ
+                                   Altenberger Straße 69
+                                   4040 Linz, Austria
+                                   jku.at
+Abstract
+
+Quantum metrology studies how quantum eﬀects enable high-resolution measurements of
+physical parameters. Quantum entanglement can improve measurement precision beyond
+what is achievable with classical strategies, as characterized by the quantum Cramér-Rao
+bound (QCRB) and the quantum Fisher information (QFI). We ﬁrst present representa-
+tive separable and entangled protocols and analyze their asymptotic precision scaling. We
+then move beyond the asymptotic regime and consider a realistic resource-constrained
+setting, where each experiment uses a ﬁnite number of parameterized phase gates (N )
+and circuit repetitions (m). Building on the maximally entangled protocol, we propose
+several procedures for estimating an unknown parameter ϕ under these constraints.
+These two-phase procedures allocate part of the available budget to an initial explo-
+ration phase, followed by experiments in which circuit parameters — most notably the
+number of parameterized phase gates N — are adaptively adjusted. We present multiple
+strategies to determine N including linear search, binary search and “Reverse Engineer-
+ing”. and compare them in an idealised setting, assuming a uniformly distributed phase
+ϕ ∼ U(ϕmin , ϕmax ) for pre-determined ϕmin and ϕmax . For low-precision requirements
+(ϵ = 10−3 ) only Reverse Engineering can provide an improvement over the maximally
+entangled baseline. However, for higher precision (ϵ ≤ 10−4 ) the advantage of the adap-
+tive algorithms continues to increase, requiring up to approximately 1.7× less budget to
+achieve the same reliability. For narrow distributions concentrated at small values of ϕ,
+“Reverse Engineering” provides a substantial advantage over the baseline and dominates
+all other algorithms. In contrast, for broad distributions spanning a wide dynamic range
+of ϕ (e.g. in sensing applications with large parameter uncertainty), linear search is the
+most eﬀective strategy.
+
+
+
+
+                                            ii
+Contents
+
+Abstract                                                                                   ii
+
+1 Introduction                                                                             1
+
+2 Theoretical background                                                                   3
+  2.1 Preliminaries . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .    3
+  2.2 Separable protocol . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .     4
+  2.3 Fully-entangled protocol . . . . . . . . . . . . . . . . . . . . . . . . . . . .     5
+  2.4 Sequential protocol . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .    6
+  2.5 Mathematical foundations and the QCRB . . . . . . . . . . . . . . . . . .            7
+  2.6 Comparison of protocols . . . . . . . . . . . . . . . . . . . . . . . . . . . .      9
+      2.6.1 Argument 1: Error-propagation formula . . . . . . . . . . . . . . .           11
+      2.6.2 Argument 2: QCRB . . . . . . . . . . . . . . . . . . . . . . . . . .          12
+      2.6.3 Argument 3: Maximum-likelihood estimator . . . . . . . . . . . . .            13
+  2.7 Numerical veriﬁcation of the theoretical model . . . . . . . . . . . . . . .        14
+
+3 Methodology                                                                         18
+  3.1 Brute force baseline strategy . . . . . . . . . . . . . . . . . . . . . . . . . 19
+  3.2 Adaptive algorithms . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 19
+      3.2.1 Linear search . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 19
+      3.2.2 Binary search . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 20
+      3.2.3 Reverse engineering . . . . . . . . . . . . . . . . . . . . . . . . . . 26
+
+4 Results and discussion                                                                27
+  4.1 Low-precision regime . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 27
+  4.2 Budget requirements at high reliability . . . . . . . . . . . . . . . . . . . . 27
+  4.3 Scaling with precision . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 29
+  4.4 Broad distributions . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 31
+  4.5 Scope and limitations . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 32
+
+5 Conclusion and Outlook                                                                  33
+
+Bibliography                                                                              35
+
+Appendix A Code examples                                                                  38
+
+Appendix B Supplementary simulation results                                               43
+
+Appendix C Optimal algorithm parameters                                                   44
+
+
+
+
+                                             iii
+Chapter 1
+
+Introduction
+
+Several ﬁelds of quantum technology including quantum computation, quantum cryp-
+tography, and quantum metrology have shown impressive progress both in theory and
+laboratory experiments. Among these, quantum metrology appears particularly promis-
+ing with regard to near-term practical implementation [1].
+Quantum metrology studies how to make high-resolution measurements of physical pa-
+rameters using quantum systems and quantum resources, particularly quantum entan-
+glement [2, 3, 4, 5, 6]. The ﬁeld develops techniques that enable measurement of certain
+physical quantities of interest, including phases, frequencies, and magnetic ﬁelds. Appli-
+cations include atomic clocks [7], magnetic resonance imaging [8], precision spectroscopy
+[9], and even biotechnology [10]. The most prominent example, however, is gravitational
+wave detection in projects such as LIGO and Virgo [11, 12], where quantum squeezing
+has been used to reduce quantum noise and surpass the quantum limit, enabling broad-
+band sensitivity improvements and more precise measurements of spacetime distortions
+[13]. In all these settings, the achievable precision directly determines the performance
+of the corresponding technology.
+Due to their quantum mechanical nature, parameters of interest do not correspond to
+quantum observables and therefore cannot be measured directly, either in principle or
+due to experimental impediments [5]. Thus, measurements must be performed indirectly,
+inferring the value of the quantity of interest by inspecting a set of data coming from
+the measurement of a diﬀerent observable [5]. The workﬂow is described in Figure 1.1:
+we prepare a parameterized circuit, measure it according to a readout observable and
+estimate the parameter classically [1, 5].
+
+
+
+
+Figure 1.1: Schematic of a quantum metrological process, which contains four steps (1)
+            preparation of probe state; (2) parameter encoding; (3) measurement; (4)
+            classical estimation. Adapted from [1].
+
+It is known that harnessing quantum eﬀects such as superposition and entanglement
+allows for an improvement in precision when compared to classical measurement tech-
+niques [14, 6, 2, 15, 16, 17]. This potential improvement is commonly referred to as
+the quantum advantage [18]. In particular, entangled quantum states allow measurement
+sensitivities that scale more favorably with the number of resources (e.g., probes or en-
+tangled particles) and number of measurement repetitions of the quantum circuit [16,
+17].
+
+
+
+                                            1
+1 Introduction                                                                         2
+
+
+
+This insight relies on the Cramér-Rao lower bound (CRB) from information science,
+which establishes a lower bound on the precision with which a parameter can be estimated
+[4, 19, 20]. The CRB is formulated in terms of the Fisher information, a quantity that
+measures how much information a random variable carries about an unknown parameter
+of a probability distribution [21, 20]. Both concepts admit natural extensions to the
+quantum domain, leading to the quantum Cramér-Rao lower bound (QCRB) and the
+quantum Fisher information (QFI) [4, 19, 14, 6]. However, like many ideas in statistical
+estimation theory, both the classical CRB and its quantum counterpart are derived under
+asymptotic assumptions [14]. Consequently, the performance improvements predicted in
+the quantum setting are rigorously guaranteed only in the limit of large numbers of
+probes or measurements [14, 6].
+In practice, however, available resources are always ﬁnite, quantum experiments are con-
+strained by limited circuit depth, coherence times, and a ﬁnite number of measurements.
+Under resource constraints, it is not immediately obvious that these theoretical results
+hold. In the following, we will examine strategies for quantum metrology under realistic
+conditions in an idealized model, thus demonstrating that a quantum advantage is not
+only a matter of theoretical possibility but potentially practical, by providing an ad-
+vantage in an idealized model. This is an often-overlooked but essential insight needed
+for connecting fundamental science and future quantum technologies. The mismatch be-
+tween asymptotic theory and practical limitations motivates the central research question
+of this thesis:
+
+     Within an ideal noiseless GHZ phase-estimation model and a realistic re-
+     source measure C = N m, how do the evaluated ﬁxed and adaptive strategies
+     compare, and how does their performance depend on the target accucary and
+     prior interval.
+
+To address the research question, we begin by introducing the basic elements of quantum
+computing relevant to this work, including qubits, quantum gates, and measurement
+procedures (Section 2.1). We then introduce the canonical quantum metrology protocols,
+the separable and the maximally entangled strategy (Sections 2.2 and 2.3), and compare
+them in an idealized setting to illustrate the origin of quantum advantage (Section 2.7).
+Subsequently, we review the established theory in Section 2.5 and connect it to our
+ﬁndings.
+We then turn to a ﬁnite-resource setting. After introducing the concrete simulation setup
+in Section 3, including both a low-precision (ϵ = 10−3 ) and a high-precision (ϵ ≤ 10−4 )
+regime, we investigate a range of strategies based on the entangled protocol, including
+adaptive two-phase approaches (Section 4).
+Finally, in Section 5, we summarize and compare our results in order to answer the
+research question.
+Chapter 2
+
+Theoretical background
+This section presents the two canonical quantum metrology protocols for estimating an
+unknown parameter ϕ and analyzes them with theoretical methods. To do so, we ﬁrst in-
+troduce the information-theoretical concepts of (quantum) Fisher Information and (quan-
+tum) Cramér-Rao lower bound. Using these tools, we derive the fundamental precision
+limit of the protocols, and show that they attain the Cramér-Rao bound (QCRB) in the
+asymptotic regime. Finally, we perform numerical simulations to verify these asymptotic
+results and to investigate the behavior of the protocols in the resource-limited regime.
+There are a number of established quantum metrology protocols [14, 6, 22]. In particular,
+we will consider circuits involving the parallel preparation and readout of N qubits with N
+parameterized phase gates. We will treat here two main ones as introduced by Giovannetti
+et al. in [14]: both the N -qubit separable protocol as well as the N -qubit maximally
+entangled protocol (dubbed the “CC-strategy” and “QQ-strategy” respectively in [14]).
+
+
+
+2.1 Preliminaries
+In this section we introduce the basic concepts of quantum circuits needed for the metrol-
+ogy protocols studied in this work.
+A qubit is a two-level quantum system described by a state vector in C2 [23, 24]. In the
+computational basis, the basis states are given by
+                                         !           !
+                                       1           0
+                               |0⟩ =       , |1⟩ =     .                           (2.1)
+                                       0           1
+
+A general qubit state is a superposition of these basis states,
+
+                                    |ψ⟩ = α|0⟩ + β|1⟩,                                (2.2)
+
+where α, β ∈ C and |α|2 + |β|2 = 1.
+Quantum circuits are composed of unitary operations acting on qubits. A central opera-
+tion in our protocols is the Hadamard gate [24]
+                                                 !
+                                       1 1 1
+                                  H=√              ,                             (2.3)
+                                        2 1 −1
+
+which creates superpositions according to H|0⟩ = |+⟩, where |+⟩ = √12 (|0⟩ + |1⟩).
+To parameterize the circuit, we introduce an unknown phase ϕ, which we aim to estimate
+from measurement data. For the moment, we assume ϕ ≪ 1, typically of the order
+ϕ ≈ 10−2 , which is relevant for applications such as atomic clocks, MRI, and precision
+
+
+
+                                            3
+2 Theoretical background                                                                              4
+
+
+
+spectroscopy. For comparison, phase shifts in gravitational wave detection are several
+orders of magnitude smaller [25, 26, 27, 28]. The assumption ϕ ≪ 1 will also simplify
+several theoretical considerations.
+The phase is encoded via the unitary operator
+                                                                        !
+                                           iϕZ           eiϕ       0
+                                   U (ϕ) = e     =                          ,                      (2.4)
+                                                         0       e−iϕ
+
+where Z denotes the Pauli-Z matrix [29]
+                               !                               !                           !
+                       0   1                         0       −i                    1   0
+          σx = X =                 ,   σy = Y =                    ,    σz = Z =               .   (2.5)
+                       1   0                         i       0                     0   −1
+
+For systems of multiple qubits, joint states and operations are described using tensor
+products. For example, |0⟩⊗N denotes N qubits initialized in the state |0⟩, while opera-
+tions such as H ⊗N or U (ϕ)⊗N act independently on each qubit.
+Finally, measurements are performed in the computational basis. According to Born’s
+rule [30], the probability of observing a basis state |x⟩ is given by
+
+                                         p(x) = |⟨x|ψ⟩|2 .                                         (2.6)
+
+By repeatedly preparing and measuring the circuit, these probabilities can be estimated
+and used to construct an estimator ϕ̂ for the unknown parameter. All circuit diagrams
+are created using the “Quantum Circuit Library” [31].
+
+
+
+2.2 Separable protocol
+
+
+
+
+Figure 2.1: Circuit representing the separable quantum metrology protocol using N
+            qubits and N U (ϕ) gates.
+
+Figure 2.1 shows the setup of the separable protocol in the form of a circuit diagram.
+The qubits are initialized in the zero state |0⟩, then a Hadamard gate is applied creating
+a superposition. After the phase gate, which parameterizes our circuit with the unknown
+parameter ϕ, another Hadamard gate is applied undoing the superposition. Subsequently,
+the state is measured in the computational basis. We calculate the probability to measure
+a “0” outcome using Born’s rule:
+2 Theoretical background                                                                                5
+
+
+
+
+                  psep (00 . . . 0) = |⟨00 . . . 0|H ⊗N U (ϕ)⊗N H ⊗N |00 . . . 0⟩|2
+                                  = |⟨+ + . . . + |U (ϕ)⊗N | + + . . . +⟩|2
+                                  = |⟨+|U (ϕ)|+⟩N |2
+                                                                                                     (2.7)
+                                    1 iϕ               2N
+                                  =   e + e−iϕ
+                                    2
+                                  = cos2N (ϕ),
+                                                                    !        !
+                                                    eiϕ     0             1                   
+where we have used: ⟨+|U (ϕ)|+⟩ = 21          1 1                                = 21 eiϕ + e−iϕ .
+                                                       0     e−iϕ           1
+Now we are given a characterization of the output probability in terms of the unknown
+parameter ϕ. As ϕ is small we can make the additional assumption ϕ ∈ [0, π2 ], where cos
+is bijective, hence we can express ϕ in terms of p(0) using inverse functions
+
+                                   psep (00 . . . 0) = cos2N (ϕ)
+                                                                        1                            (2.8)
+                             ⇐⇒ ϕ̂sep = arccos(psep (00 . . . 0) 2N ).
+
+After measuring the circuit a suﬃcient number of times we can approximate p̂sep (00 . . . 0),
+which we can then use to calculate ϕ̂. As p̂sep (00 . . . 0) is determined experimentally, ϕ̂
+                        1
+and p̂sep (00 . . . 0) 2N are estimators. This procedure allows us to complete the workﬂow
+described in Figure 1.1.
+
+
+
+2.3 Fully-entangled protocol
+
+
+
+
+Figure 2.2: Circuit representing the fully entangled quantum metrology protocol using
+            N entangled qubits and N U (ϕ) gates
+
+Figure 2.2 shows the case where all qubits are fully entangled. The probability to measure
+a “0” outcome in all N qubits can be written with the Greenberger-Horne-Zeilinger state
+2 Theoretical background                                                                                6
+
+
+                         
+|GHZ⟩ = √12 |0⟩⊗N + |1⟩⊗N [32]:
+
+                                                 2
+  pent (00 . . . 0) = ⟨GHZ|U (ϕ)⊗N |GHZ⟩
+                       1
+                    = | (⟨00 . . . 0|U (ϕ)⊗N |00 . . . 0⟩ + ⟨00 . . . 0|U (ϕ)⊗N |11 . . . 1⟩
+                       2
+                        + ⟨11 . . . 1|U (ϕ)⊗N |00 . . . 0⟩ + ⟨11 . . . 1|U (ϕ)⊗N |11 . . . 1⟩)|2
+                                                                                                  2
+                      1                 ⊗N                                      ⊗N           
+                  =    ⟨00 . . . 0|U (ϕ) |00 . . . 0⟩ +0 + 0 + ⟨11 . . . 1|U (ϕ) |11 . . . 1⟩
+                      2 |              {z            }          |              {z            }
+                                       (eiϕ )N                                    (e−iϕ )N
+
+                  = cos2 (N ϕ).
+                                                                                                    (2.9)
+Under the (stronger) assumption ϕ ∈ [0, 2N
+                                         π
+                                           ] we can write
+
+                                           1          p
+                                 ϕ̂ent =     · arccos( pent (00 . . . 0)).                         (2.10)
+                                           N
+
+
+2.4 Sequential protocol
+
+
+
+
+             Figure 2.3: Circuit using one qubit and N sequential uses of U (ϕ)
+
+The setup shown in Figure 2.3 is mathematically equivalent to the fully entangled pro-
+tocol. Since the phase gate can be written as a matrix exponential U (ϕ) = eiϕZ , and all
+such gates commute, repeated applications satisfy (U (ϕ))N = eiN ϕZ , and we can express
+the readout probability as
+
+                                    pseq (0) = |⟨0|H U (ϕ)N H|0⟩|2
+                                             = |⟨+|U (N ϕ)|+⟩|2
+                                                 1 iN ϕ                2                          (2.11)
+                                             =     e    + e−iN ϕ
+                                                 2
+                                             = cos2 (N ϕ).
+
+The two estimators ϕ̂ent and ϕ̂seq , the latter corresponding to the single-qubit sequential
+protocol introduced above, are mathematically equivalent. Accordingly, the following
+analysis applies to both estimators. For clarity, we will henceforth restrict our discussion
+to the maximally entangled estimator ϕ̂ent , with all results directly carrying over to the
+sequential case. The physical resource requirements of the two implementations, however,
+diﬀer: the sequential protocol avoids the preparation of an N -qubit GHZ state, but
+replaces it by the need to keep a single probe coherent over N consecutive applications
+of U (ϕ). In realistic experiments, decoherence, gate errors, loss, and ﬁnite interrogation
+time can therefore make the sequential protocol nontrivial as well.
+2 Theoretical background                                                               7
+
+
+
+2.5 Mathematical foundations and the QCRB
+
+When estimating a classical parameter ϕ, the asymptotic variance of an unbiased esti-
+mator ϕ̂ is bounded from below by the Cramér-Rao lower bound
+                                                    1
+                                       Var(ϕ̂) ≥        ,                          (2.12)
+                                                   I(ϕ)
+
+where I(ϕ) is the (classical) Fisher information [33]
+                                        "                2 #
+                                           ∂ log f (x; ϕ)
+                              I(ϕ) = E                         ,                   (2.13)
+                                                ∂ϕ
+
+with model density f (x; ϕ).
+This bound formalizes the statement that, in the asymptotic regime, no unbiased esti-
+mator can achieve a variance smaller than 1/I(ϕ).
+The quantum case follows an analogous structure. Assume that a Hamiltonian A gener-
+ates a unitary transformation with parameter ϕ from some initial state ρ0
+
+                                 ρϕ := ρ(ϕ) = e−iAϕ ρ0 eiAϕ .                      (2.14)
+
+The achievable precision of estimator ϕ̂ is bounded from below by the quantum Cramér-
+Rao lower bound (QCRB) as [4, 19, 20]
+                                                    1
+                                     (∆ϕ)2 ≥              ,                        (2.15)
+                                                IQ [ρ, A]
+
+with the Quantum Fisher Information (QFI) IQ deﬁned as [4, 19, 20]
+                                        "            2 #
+                                             −1 dρ(ϕ)
+                        IQ [ρ0 , A] = Tr ρ0 ρ0             ,                       (2.16)
+                                                 dϕ
+
+and the variance of an operator (∆M )2 is given using the expectation value ⟨M ⟩ by
+(∆M )2 = ⟨M 2 ⟩ − ⟨M ⟩2 .
+For pure states this simpliﬁes considerably and reduces to [22]
+
+                                     IQ [ρ, A] = 4(∆A)2 .                          (2.17)
+
+Intuitively, repeating a measurement and averaging the resulting outcomes reduces its
+uncertainty. In estimation theory this behavior is described by the central limit theorem
+(CLT) [20] which states that for a large number m of independent measurement results,
+the sample mean will converge to a Gaussian distribution with variance (σ)2 /m so that
+the variance of the sample mean scales as 1/m. This is captured rigorously by the QCRB
+for m independent measurement runs [14].
+
+Theorem 2.5.1 (QCRB). Let ϕ̂ be a locally unbiased estimator of the parameter ϕ
+obtained from measurements on a quantum system. Then its achievable precision satisﬁes
+                                                   1
+                                    (∆ϕ̂)2 ≥               ,                       (2.18)
+                                               m IQ [ρ, A]
+
+where m is the number of independent repetitions and IQ [ρ, A] is the QFI for a Hermitian
+operator A.
+2 Theoretical background                                                                      8
+
+
+
+Proof. We perform the proof for pure states with the Fisher information given as (2.17).
+The error-propagation formula [22] is given by
+
+                                                    (∆M )2
+                                        (∆ϕ̂)2 =              2,                          (2.19)
+                                                   |∂ϕ ⟨M ⟩|
+
+for a measurement operator M . Since for pure states
+
+                                       |ψ(ϕ)⟩ = e−iAϕ |ψ0 ⟩,                              (2.20)
+
+we have
+
+                                      ∂ϕ |ψ(ϕ)⟩ = −iA|ψ(ϕ)⟩.                              (2.21)
+
+Therefore, by the product rule
+
+ ∂ϕ ⟨M ⟩ = ⟨∂ϕ ψ(ϕ)|M |ψ(ϕ)⟩ + ⟨ψ(ϕ)|M |∂ϕ ψ(ϕ)⟩ = i⟨AM ⟩ − i⟨M A⟩ = i⟨[A, M ]⟩. (2.22)
+
+Now deﬁne
+
+                                       |u⟩ = (A − ⟨A⟩)|ψ⟩,                                (2.23)
+                                       |v⟩ = (M − ⟨M ⟩)|ψ⟩.                               (2.24)
+
+The Cauchy-Schwarz inequality [4] gives
+
+                                       |⟨u|v⟩|2 ≤ ⟨u|u⟩⟨v|v⟩.                             (2.25)
+
+Since
+
+                                         ⟨u|u⟩ = (∆A)2 ,                                  (2.26)
+                                         ⟨v|v⟩ = (∆M ) ,  2
+                                                                                          (2.27)
+
+we obtain
+                                                    1                   1
+    (∆A)2 (∆M )2 ≥ |⟨u|v⟩|2 ≥ |Im⟨u|v⟩|2 =            |⟨u|v⟩ − ⟨v|u⟩|2 = |⟨[A, M ]⟩|2 ,   (2.28)
+                                                    4                   4
+where we have used |Im(z)| ≤ |z| and Im(z) = 2i    1
+                                                     (z − z̄). Combining with (2.22) and
+rearranging gives the desired result for a single measurement run. Repeating the experi-
+ment independently m times results in the product state
+
+                                                 ρ⊗m ,                                    (2.29)
+
+whose QFI is additive [22],
+
+                                   IQ (ρ⊗m , A(m) ) = mIQ (ρ, A),                         (2.30)
+               Pm
+where A(m) =     k=1 A
+                         (k)
+                               . Consequently,
+
+                                                      1
+                                          (∆ϕ̂)2 ≥       .                                (2.31)
+                                                     mIQ
+2 Theoretical background                                                                  9
+
+
+
+
+Figure 2.4: Comparison of the probability of measuring “0” for the separable case (psep )
+            and the entangled case (pent ) for N = 10. In the entangled case the probability
+            oscillates much faster than in the separable case, yielding higher sensitivity
+            for small ϕ. Adapted from [16].
+
+
+2.6 Comparison of protocols
+Both for the sequential case pseq (0) (Section 2.4) and the entangled case pent (00 . . . 0)
+(Section 2.3), we observe that the output probability oscillates much faster than the
+output probability for the separable case (Section 2.2), enhancing sensitivity to the pa-
+rameter ϕ. Figure 2.4 highlights the comparison. This observation corresponds to the
+distinction between the shot-noise (standard quantum) limit (SQL) and the Heisenberg
+limit.
+
+Fact 2.6.1 (SQL vs Heisenberg Limit). For m independent measurement runs, classical
+(separable) strategies are fundamentally limited by the standard quantum limit (SQL),
+                                                           1
+                                        (∆ϕ)2SQL ∼           ,                       (2.32)
+                                                          mN
+whereas entanglement enables the Heisenberg limit (HL)
+                                                          1
+                                        (∆ϕ)2HL ∼             .                      (2.33)
+                                                         mN 2
+
+This notion can be derived explicitly using three diﬀerent but related concepts. Before
+proceeding, we recall the delta method [34].
+
+Theorem 2.6.2 (Delta Method). If there is a sequence of random variables Xn that
+converges to normal in distribution, i.e.
+                                   √                 d
+                                                 → N (0, σ 2 ),
+                                       n[Xn − θ] −                                   (2.34)
+
+where θ and σ 2 are ﬁnite valued constants, then
+                          √
+                                               → N (0, σ 2 · [g ′ (θ)]2 )
+                                                 d
+                              n[g(Xn ) − g(θ)] −                                     (2.35)
+
+for a smooth function g with g ′ (θ) ̸= 0.
+
+This theorem lets us reason about the asymptotic distributions of our estimators.
+2 Theoretical background                                                             10
+
+
+
+Lemma 2.6.3 (Asymptotic distribution of the estimators). The estimators ϕ̂ are asymp-
+totically normally distributed
+                                              d
+                                             → N (ϕ, σ 2 ),
+                                      ϕ̂ | ϕ −                                    (2.36)
+
+where ϕ is the true value drawn from the uniform prior and σ 2 corresponds to the
+asymptotic variance given by the QCRB. Depending on the estimator (ϕ̂ent or ϕ̂sep ), σ 2
+will either scale linearly or quadratically in N (see Fact 2.6.1).
+Moreover, the estimators are (asymptotically) unbiased:
+
+                                         E[ϕ̂ | ϕ] → ϕ.                           (2.37)
+
+By slight abuse of notation we will also write in the following:
+
+                                         ϕ̂ ≈ N (ϕ, σ 2 ),                        (2.38)
+
+and
+
+                                            E[ϕ̂] ≈ ϕ.                            (2.39)
+
+Proof. The proof is a simple application of the delta method (Theorem 2.6.2), we will
+perform the calculation only for the maximally entangled estimator, the separable case
+follows analogously.
+Let p be the probability of reading out an event of a quantum experiment. With m shots
+p can be estimated by the share of hits k of an invocation of the quantum computer:
+                                                      k
+                                             p̂ =       ,                         (2.40)
+                                                      m
+where k follows a Binomial distribution [20]
+
+                                   k | ϕ ∼ Binomial(m, p).                        (2.41)
+
+Because k is binomial, and thus converges to normal in distribution, we have
+                             √           d
+                                         → N (0, p(1 − p)).
+                               m(p̂ − p) −                                        (2.42)
+
+Now deﬁne
+                                              1       √
+                                     g(p) =     arccos p,                         (2.43)
+                                              N
+and thus
+                                                            1
+                                   g ′ (p) = −        p               .           (2.44)
+                                                 2N       p(1 − p)
+Since
+                                                  1                   1
+                    [g ′ (p)]2 p(1 − p) =                 p(1 − p) =      ,       (2.45)
+                                            4N 2 p(1 − p)            4N 2
+the delta method gives:
+                                                                     
+                               √                  d             1
+                                             →N
+                                   m(ϕ̂ − ϕ) −              0,            .       (2.46)
+                                                               4N 2
+Equivalently, for suﬃciently large m,
+                                                               
+                                                          1
+                                   ϕ̂ | ϕ ≈ N      ϕ,                .            (2.47)
+                                                        4mN 2
+2 Theoretical background                                                                11
+
+
+
+2.6.1 Argument 1: Error-propagation formula
+
+The phase encoding considered here is equivalent to a linear interferometric scheme,
+as studied by Tóth et al. in [22]. The error propagation formula (2.19) shows that the
+precision depends on the sensitivity of the expectation value ⟨M ⟩ to changes in ϕ [22].
+In our case the measurement operator corresponds to
+
+                                   M = |00 · · · 0⟩⟨00 · · · 0|.                    (2.48)
+
+Measuring the expectation of this operator is equivalent to a readout of the zero state,
+meaning we can use our previous results from Sections 2.2 and 2.3.
+
+
+Separable case
+
+When we ﬁrst consider the separable case, we can use Equation (2.7) to write
+
+                                      ⟨M ⟩ = cos2N (ϕ),                             (2.49)
+
+and since M is a projector, by deﬁnition M 2 = M , and
+
+                            (∆M )2 = cos2N (ϕ)(1 − cos2N (ϕ))                       (2.50)
+                                                           2N −1
+                            ∂ϕ ⟨M ⟩ = −2N sin(ϕ) cos               (ϕ).             (2.51)
+
+Thus, for small ϕ, the Error-propagation formula (Equation (2.19)) yields
+                                                                  
+                             2                1 − cos2N (ϕ)
+                     (∆ϕsep ) ϕ=0 = lim                              .              (2.52)
+                                    ϕ→0 4N 2 sin2 (ϕ) cos2N −2 (ϕ)
+
+
+This expression can be evaluated by separating the terms and applying standard limit
+results
+                                1     1 − cos2N (ϕ)      ϕ2         1
+                 (∆ϕsep )2 =        ·               ·         ·             .       (2.53)
+                               4N 2        ϕ 2        sin2 (ϕ) cos2N −2 (ϕ)
+                                                                                2
+Using the standard limits limϕ→0 sin(ϕ)
+                                    ϕ   = 1 and therefore limϕ→0 sinϕ2 (ϕ) = 1 and
+                                                                      2N
+limϕ→0 cos2N −2 (ϕ) = 1, it remains to evaluate limϕ→0 1−cosϕ2 (ϕ) using l’Hôspital’s rule
+
+      1 − cos2N (ϕ)       N cos2N −1 (ϕ) sin(ϕ)                          sin(ϕ)
+  lim        2
+                    = lim                       = N lim cos2N −1 (ϕ) lim        = N.
+  ϕ→0      ϕ          ϕ→0          ϕ                ϕ→0              ϕ→0    ϕ
+                                                                                 (2.54)
+
+Thus, we receive
+                                                     N      1
+                                (∆ϕsep )2 ϕ=0 =        2
+                                                         =    .                     (2.55)
+                                                    4N     4N
+
+Entangled (GHZ) case
+
+For the fully entangled case, a similar calculation gives
+                                                         1
+                                    (∆ϕent )2 ϕ=0 =          .                      (2.56)
+                                                        4N 2
+This illustrates the transition from standard quantum limit to Heisenberg scaling.
+2 Theoretical background                                                                         12
+
+
+
+2.6.2 Argument 2: QCRB
+
+By Equation (2.17) we can calculate the QFI of the system by IQ [ρ, A] = 4(∆A)2 with A
+being the Hamiltonian generating the dynamics of the system. We thus turn to evaluating
+the Hamiltonian of the two systems and then calculating its variance.
+
+
+Separable case
+
+Consider ﬁrst the case for a single qubit:
+
+                 Utotal = HU (ϕ)H = He−iϕZ H = e−iϕ(HZH) = e−iϕX ,                            (2.57)
+                                                                                          †
+where we have used that for a unitary U we can write U eV U † = eU V U and the operator
+identity HZH = X. Thus, for a single qubit we have that
+
+                                    |ψ⟩ = Utotal |0⟩ = e−iϕX |0⟩                              (2.58)
+
+so the generator is σx , the Pauli-X matrix [29].
+With N parallel qubits we now have
+
+                                           O
+                                           N                         PN
+                                                 e−iϕXi = e−iϕ
+                             (N )                                                Xi
+                          Utotal (ϕ) =                                     i=1        .       (2.59)
+                                           i=1
+
+                                                                           PN     (i)
+Accordingly, the generator for the separable case is A =                     i=1 σx .
+
+The expectation of the generator can be calculated as follows. Since,
+
+                              ⟨σx ⟩ = ⟨ψ0 |σx |ψ0 ⟩ = ⟨0|σx |0⟩ = 0,                          (2.60)
+
+and
+
+                                                 σx2 = I,                                     (2.61)
+
+the identity matrix, we can use independence for i ̸= j, to obtain
+
+                      X
+                      N                    N 
+                                           X        2             X
+                                                                   N
+            (∆A) =2
+                            (∆σx(i) )2 =     ⟨ σx
+                                                (i)
+                                                       ⟩ − ⟨σx ⟩ =
+                                                             (i) 2
+                                                                     1 − 0 = N.               (2.62)
+                      i=1                  i=1                                    i=1
+
+Consequently,
+
+                                        IQ [ρsep , A] = 4N.                                   (2.63)
+
+
+Entangled (GHZ) case
+
+For the entangled case, we have
+                                                            PN
+                                                                   Z (i)
+                          |ψ⟩ = U ⊗N |GHZ⟩ = eiϕ             i=1           |GHZ⟩,             (2.64)
+                          PN      (i)
+so the generator is A =      i=1 σz . Observing that,
+
+                                      σz(i) |0⟩⊗N = |0⟩⊗N ,                                   (2.65)
+                                      σz(i) |1⟩⊗N = −|1⟩⊗N ,                                  (2.66)
+2 Theoretical background                                                                                        13
+
+
+
+we can conclude
+                                                    1             
+                                     σz(i) |GHZ⟩ = √ |0⟩⊗N − |1⟩⊗N .                                         (2.67)
+                                                     2
+Using orthogonality we obtain
+                                                                     1
+                                      ⟨GHZ|σz(i) |GHZ⟩ =               (1 − 1) = 0,                          (2.68)
+                                                                     2
+and therefore
+                                                   X
+                                                   N
+                                       ⟨A⟩ =             ⟨GHZ|σz(i) |GHZ⟩ = 0.                               (2.69)
+                                                   i=1
+
+Furthermore, by observing
+
+                         σz(i) σz(j) |0 · · · 0⟩ = |0 · · · 0⟩,      σz(i) σz(j) |1 · · · 1⟩ = |1 · · · 1⟩   (2.70)
+                    =⇒ σz(i) σz(j) |GHZ⟩ = |GHZ⟩,                                                            (2.71)
+
+for i ̸= j, and recalling, σz2 = I, we can write
+
+             X
+             N                      X                         X
+                                                              N          X
+    ⟨A ⟩ =
+      2
+                   ⟨(σz(i) )2 ⟩ +          ⟨σz(i) σz(j) ⟩ =         1+          1 = N + N (N − 1) = N 2 .    (2.72)
+             i=1                    i̸=j                      i=1        i̸=j
+
+Similarly to the separable case, we receive
+
+                                            (∆A)2 = ⟨A2 ⟩ − ⟨A⟩2 = N 2 ,                                     (2.73)
+
+meaning that the Fisher information is given as
+
+                                                    IQ [ϕent ] = 4N 2 .                                      (2.74)
+
+Theorem 2.5.1 then implies that
+                                                                1
+                                                  (∆ϕ̂sep )2 ≥                                               (2.75)
+                                                               4mN
+                                                                 1
+                                                  (∆ϕ̂ent )2 ≥       ,                                       (2.76)
+                                                               4mN 2
+for m independent measurement runs, thereby again conﬁrming diﬀerence between SQL
+and HL scaling.
+As was seen in Argument 1 (Section 2.6.1) using the Error-propagation formula (2.19),
+for small ϕ the variance of the estimator ϕ̂ is exactly equal to the QCRB in Equa-
+tions (2.75, 2.76). Since the derived property plays an important role in the numerical
+analysis presented later we state it explicitly:
+
+Fact 2.6.4. The estimators given in Equations (2.8) and (2.10) attain the QCRB in
+Equation (2.75) and Equation (2.76), respectively, if ϕ is small.
+
+
+2.6.3 Argument 3: Maximum-likelihood estimator
+
+Zheng et al. showed in [35] that the inversion estimator applied to a binary outcome
+experiment with optimal measurement is equivalent to the Maximum-likelihood estimator
+(MLE). Furthermore, it asymptotically saturates the QCRB. In our case, the experiment
+also has binary outcomes, with inversion estimators given by Equations (2.8) and (2.10).
+2 Theoretical background                                                                 14
+
+
+
+As shown in Argument 2 (Section 2.6.2), measuring M = |0 · · · 0⟩⟨0 · · · 0| attains the
+QCRB for small ϕ. Therefore, the measurement is optimal in this regime. Consequently,
+the estimators given in Equations (2.8) and (2.10) correspond to the respective MLEs
+and saturate the QCRB.
+More generally, there exist more complex readout operators that are globally optimal. Ac-
+cording to [22], measurement in the eigenbasis of the so-called Symmetrical Logarithmic
+Derivative (SLD) L is optimal. For a pure state |ψ⟩, this can be expressed as
+
+                                     L = 2i[|ψ⟩⟨ψ|, A].                              (2.77)
+
+For the separable protocol, the initial state is
+
+                                       |ψ0 ⟩ = |0⟩⊗N ,                               (2.78)
+
+with generator
+
+                                            X
+                                            N
+                                       A=          σx(i) .                           (2.79)
+                                            i=1
+
+
+Evaluating the SLD (2.77) shows that a Y measurement on each qubit,
+
+                                             X
+                                             N
+                                       M=          σy(n)                             (2.80)
+                                             n=1
+
+is a globally optimal readout. For the entangled protocol, the initial state is
+
+                                       |ψ0 ⟩ = |GHZ⟩                                 (2.81)
+
+with generator
+
+                                            X
+                                            N
+                                       A=          σz(i) ,                           (2.82)
+                                            i=1
+
+and the same analysis identiﬁes the parity measurement
+
+                                         M = σy⊗N                                    (2.83)
+
+as globally optimal.
+Unlike the readout M = |0 · · · 0⟩⟨0 · · · 0| used above, which is optimal only for small ϕ,
+these measurements let the inversion estimators attain the QCRB for all ϕ. For simplicity,
+we focus on the straightforward readout, but in principle it can be shown – using an
+adapted readout operator – that the QCRB is asymptotically attained by our estimators
+using the argument above.
+
+
+
+2.7 Numerical veriﬁcation of the theoretical model
+This section (i) numerically veriﬁes the asymptotic behavior of the estimators and (ii)
+evaluates their performance outside the QCRB’s regime of validity, i.e. for a small number
+of U (ϕ) gates N and independent measurements m. For all experiments the true parame-
+ter value is ﬁxed to ϕ = 0.05. The simulations combine the analytic readout probabilities
+derived above with Monte Carlo sampling to simulate the protocols numerically. For each
+choice of N and m we estimate the parameter ϕ from the quantum circuit. This process
+2 Theoretical background                                                                15
+
+
+
+is repeated R times and the average absolute error d(ϕ, ϕ̂) = |ϕ − ϕ̂| and the sample vari-
+ance of the R estimates are recorded. Algorithm 1 summarizes the simulation procedure
+for the entangled protocol. The binomial sampling arises from the fact that we are per-
+forming m “0/1” or Bernoulli experiments. Eﬃcient implementations exist for sampling
+from a binomial distribution, Python code implementing the pseudocode procedure can
+be found in Appendix A.
+
+Algorithm 1 Simulation of the phase estimation procedure, entangled case
+ 1: procedure SimulateEntangledProtocol(ϕ, R, mmax , N )
+ 2:    p0 ← cos2 (N ϕ)             ▷ true probability of a “0” outcome (entangled circuit)
+ 3:    Initialize empty lists MAE, Var
+ 4:    for m = 1 to mmax do
+ 5:        Initialize empty list estimates
+ 6:        for r = 1 to R do
+ 7:            Draw number of “0” outcomes from a binomial distribution k ∼ B(m, p0 )
+ 8:            p̂0 ← k/m                              ▷ empirical frequency estimate of p0
+                       1        √ 
+ 9:            ϕ̂r ←     arccos p̂0
+                      N
+10:            Append ϕ̂r to estimates
+11:        Append mean absolute error |ϕ − ϕ̂r | to MAE
+12:        Append sample variance of estimates to Var
+13:    return MAE, Var
+
+Prior to presenting the numerical results, we deﬁne the performance metrics used
+throughout this section. The estimator variance is a fundamental quantity throughout,
+as it characterizes the statistical ﬂuctuations of the measurement outcomes and allows
+for comparison with the QCRB whenever applicable. When evaluating and comparing
+quantum metrology protocols from an algorithmic perspective, however, the main quan-
+tity of interest is the rate at which the estimation error decreases with respect to the
+available resources. Accordingly, the absolute error directly indicates how eﬃciently a
+protocol translates experimental resources into accurate parameter estimates.
+Figure 2.5 presents simulation results for three choices of N across a range of measure-
+ments m. In all cases, the entangled protocol clearly outperforms the separable protocol.
+The bottom row further indicates that the estimator variance closely approaches the
+QCRB, even for moderate values of N and m. Figure 2.6 shows the same metrics as func-
+tions of the number of U (ϕ) gates N . Again, the estimator variance closely approaches the
+QCRB. As expected from the underlying assumptions, the entangled estimator breaks
+down as N ϕ > π/2.
+Because arccos is bounded by | arccos(x)| ≤ π, the entangled estimator satisﬁes
+
+                                (N )         1          √
+                          lim ϕ̂ent = lim        arccos( p0 ) = 0,                  (2.84)
+                         N →∞          N →∞ N
+
+implying that the estimator converges to zero once the optimal choice of N is exceeded.
+This property will be employed in Section 4 to detect when the optimal number of U (ϕ)
+gates Nopt has been “overshot”. In the present setting this yields Nopt = ⌊π/(2ϕ)⌋ = 31,
+the largest value of N for which the underlying assumptions remain valid and resources
+are used optimally. Although the separable protocol performs worse in the relevant re-
+source regime, it does not suﬀer from overshooting, meaning that for extremely large
+N (N ∼ 1000) it can achieve a lower error than the entangled protocol for a ﬁxed N .
+However, such values of N , which directly translate to the required number of qubits, are
+2 Theoretical background                                                              16
+
+
+
+
+Figure 2.5: Simulating parameter ϕ̂ for three choices of N over a range of m for the
+            separable and entangled protocols. Top row shows the absolute error, bottom
+            row shows the sample variance of the estimates with the QCRB overlaid. As
+            a second horizontal axis the cost of the simulation C = m · N is given.
+
+
+far beyond current experimental capabilities and hence, will not be further considered in
+this work.
+Figures 2.5 and 2.6 also include the cost C = N m as a secondary horizontal axis. While
+cost optimization is not the focus of the present section, it will become the principal
+objective in Section 4. Deﬁned as C = N · m, it reﬂects the practical cost of needing to
+prepare a quantum circuit with N applications of the U (ϕ)-gate (or qubits equivalently)
+and repeating the measurement of this circuit m times.
+The upspike in precision of the entangled estimator in Figure 2.6 can be explained by
+the fact that in a noiseless case, the entangled estimator simpliﬁes to:
+                                      1
+                              ϕ̂N =     arccos(| cos(N ϕ)|),                       (2.85)
+                                      N
+
+accurately reducing to ϕ̂N = ϕ in the estimators assumed regime of validity: 0 ≤ N ϕ <
+π/2, but representing a non-smooth sawtooth shape, whenever ϕ ≥ 2N π
+                                                                     .
+In summary, the numerical analysis conﬁrms that the entangled protocol outperforms
+the separable protocol not only asymptotically, but also outside the regime in which
+theoretical performance guarantees apply. This eﬀect is consistent with the entangled
+protocol having a higher Fisher information resulting in superior performance both in
+the limit and for small N and m. Remarkably, the advantage extends to the absolute
+estimation error, about which the QCRB does not allow any a priori statements. Future
+work could aim to derive analytically the results observed in the numerical experiments,
+potentially via concentration inequalities.
+2 Theoretical background                                                              17
+
+
+
+
+Figure 2.6: Simulating ϕ̂ using the separable vs entangled protocol for ﬁxed m over vari-
+            able amount of U (ϕ) gates N . The left plot shows the absolute error of the
+            simulation, whereas the right plot shows the variance. ϕ̂ent must be disre-
+            garded as N surpasses 31, as the necessary assumptions are violated.
+Chapter 3
+
+Methodology
+Section 2.7 showed that the entangled protocol outperforms the separable protocol in the
+relevant resource-limited regime. We therefore use the entangled estimator as the basis
+for the adaptive strategies studied in this chapter.
+We now consider the case of an unknown phase ϕ, for which only the order of magnitude
+is known, speciﬁcally:
+
+                                     ϕ ∼ U (ϕmin , ϕmax ),                                (3.1)
+
+where U denotes a uniform distribution.
+The experimental resource cost is quantiﬁed by
+
+                                         C = N · m,                                       (3.2)
+
+where N is the number of phase-gate uses and m is the number of circuit repetitions.
+We call a single run converged if its estimate satisﬁes |ϕ − ϕ̂| < ϵ, and we characterize an
+algorithm by its convergence rate, i.e. the fraction of independent runs that converge. Two
+metrics are reported: the convergence rate achieved within the ﬁxed budget of 10 000,
+and the budget required for the convergence rate to exceed 90%. First a low-precision
+regime ϵ = 10−3 is considered and then the setting is expanded to a high-precision regime
+ϵ ≤ 10−4 .
+An algorithm’s performance is evaluated on an independent seed at R = 40 000 trials.
+The adaptive algorithms presented in the sequel, depend on input parameters, e.g. ex-
+ploration shots m′ , safeguard s (see below). These input parameters represent diﬀerent
+invocations of the algorithms similar to parameters of a neural network and are found
+using a parameter grid search. To this aim, a grid of parameters is traversed, and a score
+(here, the convergence rate) of the invocation is tracked. The parameters with the highest
+score are de-biased – meaning that they are evaluated again on an independent seed –
+and the optimal conﬁg is chosen along with its score. Along with the score, diagnostics
+such as the share of the budget needed for exploration (see Chapter 4) are reported.
+The working assumption for the entangled protocol
+                                            π
+                                    ϕ·N < ,                                               (3.3)
+                                             2
+together with the order of magnitude of ϕ deﬁnes both a minimum and a maximum
+admissible value for N . We deﬁne Nmin and Nmax as the smallest and largest admissible
+values of N , respectively. In our case, ϕ ∈ [0.01, 0.1] implies N ∈ {15, . . . , 157}. We deﬁne
+Nopt as the largest N that satisﬁes the condition ϕN < π/2 for the (unknown) true value
+of ϕ.
+Consider the process described in Algorithm 2. It is similar to Algorithm 1; now, however,
+the true value of ϕ is unknown and only its order of magnitude is known. As in Algorithm
+1, we can directly sample from a binomial distribution to eﬃciently simulate the protocol.
+
+
+
+                                              18
+3 Methodology                                                                           19
+
+
+
+Algorithm 2 Simulate ϕ̂ using the maximally entangled protocol
+ procedure Simulate(N , m)
+    Run the maximally entangled quantum metrology circuit with N qubits indepen-
+ dently m times and record the outcomes {oi }m
+                                             i=1
+    p̂0 ← fraction of "0"s in {oi }m
+                   √               i=1
+    ϕ̂ ← N1 arccos( p̂0 )
+    return ϕ̂
+
+
+The goal of the following sections is to design and compare adaptive strategies that
+allocate the available budget between N and m in order to identify a suitable value of
+N and achieve the desired accuracy with minimal experimental cost.
+These strategies build on the following observations from the previous sections:
+    The entangled protocol serves as the base algorithm.
+    Larger values of N lead to more eﬃcient resource utilization with respect to total
+    cost.
+    Overshooting Nopt violates the assumptions underlying the estimator, and leads to
+    invalid estimates.
+    When Nopt is exceeded, the estimates ϕ̂ tend towards zero due to the structure of
+    the estimator (Equation (2.84)).
+We now present the strategies for allocating the budget between N and m, starting from
+a non-adaptive baseline and progressively adding adaptivity.
+
+
+3.1 Brute force baseline strategy
+The ﬁrst and most basic algorithm relies exclusively on the entangled protocol. We initial-
+ize N to Nmin = ⌊π/(2ϕmax )⌋, the largest value that is guaranteed not to overshoot Nopt
+for any admissible ϕ: since Nopt = ⌊π/(2ϕ)⌋ grows as ϕ shrinks, we have Nopt ≥ Nmin
+throughout the interval, with equality at ϕ = ϕmax . We then choose the largest number
+of shots m such that the budget constraint is satisﬁed. Algorithm 3 summarizes the pro-
+cedure; a Python implementation of this algorithm and all following ones can be found
+in Appendix A.
+
+Algorithm 3 Estimate ϕ using “Brute force”
+ procedure SimulatePhiBruteForce(budget, ϕmax )
+    Nmin ← 2ϕπmax
+    m ← ⌊budget/Nmin ⌋
+    ϕ̂ ← Simulate(Nmin , m)
+    return ϕ̂
+
+
+
+
+3.2 Adaptive algorithms
+
+3.2.1 Linear search
+
+For our second algorithm we introduce a two-phase adaptive strategy. We allocate part
+of the budget to estimate Nopt and use the remaining budget to estimate ϕ. In this
+3 Methodology                                                                             20
+
+
+
+algorithm (Algorithm 4) we perform a linear search over N using the property described
+in Equation (2.84): once Nopt is overshot, the estimates ϕ̂ tend toward zero. We calculate
+the cumulative mean of our estimates and keep incrementing N . When the cumulative
+mean has been steadily decreasing for a ﬁxed number of iterations (lookback window l),
+we deduce that we have overshot Nopt and backtrack to the last entry before overshooting.
+We note that the cumulative mean stopping condition for ﬁnding Nopt is heuristic and
+does not provide formal guarantees. However, it yields good results in numerical ex-
+periments, being able to reliably determine an overshoot with very few “exploration”
+shots. The parameters m′ , l and s control the number of exploration shots, the lookback
+window, and the safety margin, respectively. Note that incrementing N by more than 1
+in each iteration can be advantageous, especially when the interval {Nmin , . . . , Nmax } is
+large.
+
+Algorithm 4 Estimate ϕ using Linear Search
+ procedure SimulatePhiLinearSearch(budget, ϕmin , ϕmax , m′ , l, s)
+    Nmax ← 2ϕπmin ,         Nmin ← 2ϕπmax ,     N ← Nmin
+    ϕ̄ ← ∞,          i ← 0,     Bused ← 0 ▷ Initialize cumulative mean, counter variable
+    Initialize empty list ϕ̂list
+    while suﬃcient budget available do
+         ϕ̂ ← Simulate(N, m′ ),        Bused ← Bused + m′ N
+         Append ϕ̂ to ϕ̂list
+         Calculate arithmetic mean ϕ̄′ of ϕ̂list
+         if ϕ̄′ < ϕ̄ then
+             i←i+1                                               ▷ Update counter variable
+         else
+             i←0
+         ϕ̄ ← ϕ̄′
+         if i ≥ l then           ▷ Average estimates have been steadily decreasing l times
+             N ←N −l                        ▷ Backtrack to last N before overshooting Nopt
+             break
+         else if N ≥ Nmax then
+             break
+         else
+             N ←N +1
+       ∗
+    N ←N −s                                 ▷ Reduce N by safeguard to avoid overshooting
+    m ← ⌊(budget − Bused )/N ∗ ⌋           ▷ Calculate shots such that remaining budget is
+ exhausted
+    ϕ̂ ← Simulate(N ∗ , m)
+    return ϕ̂
+
+
+
+3.2.2 Binary search
+
+Linear search may require many exploration steps when the admissible interval
+{Nmin , . . . , Nmax } is large. To reduce this overhead, we also consider a binary-search
+strategy that repeatedly tests the midpoint of the remaining interval. Unlike linear search,
+binary search changes N by large jumps. The cumulative-mean criterion used above is
+therefore no longer meaningful, because successive estimates are obtained at substantially
+diﬀerent values of N .
+We instead decide whether the current N has overshot Nopt by comparing the current
+3 Methodology                                                                             21
+
+
+
+estimate ϕ̂ with a lower conﬁdence threshold derived from an initial pilot estimate ϕ̂0 .
+Assuming that the number of exploration shots m′ and initial number of phase gates N0
+are large enough, such that ϕ̂0 ≈ ϕ, we can write with Lemma 2.6.3:
+                                                      
+                                                  1
+                                ϕ̂0 | ϕ ≈ N ϕ,           ,                        (3.4)
+                                               4m′ N02
+assuming the estimator has not overshot.
+Figure 3.1 illustrates this approximation for representative values of ϕ. Already for m =
+400, the simulated sampling distribution is visually close to the corresponding normal
+approximation.
+Since the true value of ϕ is unknown, we use an initial pilot estimate ϕ̂0 as a proxy for
+the mean and compute a lower threshold ϕ1 satisfying
+                                           
+                                   P ϕ̂ ≤ ϕ1 = α,                                   (3.5)
+
+for example α = 0.05, meaning that ϕ̂ exceeds ϕ1 with probability 0.95. If the estimate
+obtained at the current midpoint falls below this threshold, we classify the midpoint as an
+overshoot and update the upper bound; otherwise we update the lower bound. The value
+ϕ1 is computed with the inverse normal CDF (the percentage point function); we use
+scipy.stats.norm.ppf [36]. Because the true mean ϕ is replaced by the pilot estimate
+ϕ̂0 , this criterion should be understood as a heuristic decision rule rather than a rigorous
+conﬁdence guarantee.
+
+
+Safeguard for N
+
+As in Section 3.2.1, the binary search procedure leaves us with a guess Nguess of the Nopt ,
+and a remaining budget B = Btotal − Bexploration . For linear search, we just decreased
+this value by a constant safety margin to reduce the chance of overshooting
+
+                                        N ∗ = N − s.                                    (3.6)
+
+However, in the following we will derive a statistical safeguard that takes into account
+the asymptotic distribution of our estimate. The statistical safeguard requires a pilot
+estimate. We denote this reference estimate by ϕ̂p , the number of phase gates at which
+it was obtained by Np , and its asymptotic variance by
+                                                 1
+                                       σp2 =           .                                (3.7)
+                                               4mp Np2
+
+The concrete choices of (ϕ̂p , Np , mp ) for Binary Search are speciﬁed below.
+The following theorem allows us to reason about the asymptotic distribution of ϕ given
+the pilot estimate ϕ̂p .
+
+Theorem 3.2.1. Let ϕ be drawn from a uniform prior ϕ ∼ U(a, b), and ϕ̂p a pilot
+estimate at number of phase gates Np and suﬃciently large exploration shots mp such
+that it fulﬁlls:
+                                                       1
+                        ϕ̂p | ϕ ≈ N (ϕ, σp2 ), σp2 =         .                 (3.8)
+                                                     4mp Np2
+
+Then the distribution of ϕ | ϕ̂p approaches a truncated normal distribution around ϕ̂p
+
+                            ϕ | ϕ̂p ≈ TruncNorm(ϕ̂p , σp2 , [a, b]),                    (3.9)
+
+with σp2 = 4mp1N 2 .
+                 p
+3 Methodology                                                                          22
+
+
+
+
+Figure 3.1: Approximate sampling distribution of estimator ϕ̂ for ﬁxed N = Nmin and
+            three representative values of ϕ ∈ [ϕmin , ϕmax ], shown for diﬀerent numbers
+            of shots m. The histograms are compared with the corresponding asymptotic
+            normal approximations. For m = 400, the simulated distributions are already
+            visually close to the normal approximation, motivating the threshold criterion
+            used in the binary-search strategy.
+3 Methodology                                                                                        23
+
+
+
+Proof. Recall Bayes’ Theorem [37] which allows us to express the PDF p as
+
+                                     p(ϕ̂p | ϕ)p(ϕ)                  p(ϕ̂p | ϕ)p(ϕ)
+                  p(ϕ | ϕ̂p ) =                           = R∞                                .   (3.10)
+                                          p(ϕ̂p )               −∞
+                                                                     p(ϕ̂p | ϕ′ )p(ϕ′ ) dϕ′
+
+Inserting for the PDFs implied by the working Gaussian assumption and (3.1), we obtain
+                                              n            o
+                                                   p −ϕ)
+                                    √ 1 2 exp −(ϕ̂2σ
+                                                         2
+
+                                                             b−a 1[a,b] (ϕ)
+                                                              1
+                                                     2
+                                     2πσp            p
+                 p(ϕ | ϕ̂p ) = Z                (               )               (3.11)
+                                  b
+                                       1          −(ϕ̂p − ϕ′ )2       1       ′
+                                    q       exp                            dϕ
+                                a     2πσ 2            2σp2        b−a
+                                                  p
+                                                n            o
+                                                  −(ϕ−ϕ̂p )2
+                                            √1
+                                            exp      2σp2
+                                                 2πσp2
+                            =Z                (                )     1[a,b] (ϕ)                   (3.12)
+                                b
+                                     1          −(ϕ̂p − ϕ′ )2
+                                  q       exp                    dϕ′
+                              a     2πσ 2            2σp2
+                                                  p
+
+
+where we have used that
+
+                                         (ϕ̂p − ϕ)2 = (ϕ − ϕ̂p )2 ,                               (3.13)
+
+which allows us to interpret the expression as the PDF of a truncated normal distribution
+with mean ϕ̂p , variance σp2 , and support [a, b], concluding the proof.
+
+Theorem 3.2.1 can be used to derive the optimal, safe N ∗ , which maximizes the proba-
+bility of the estimator not overshooting and the algorithm converging.
+
+                                                                         (N )
+Theorem 3.2.2. Let ϕ and ϕ̂p as above and let Pvalid be the probability that the
+estimator is valid, i.e. of the following event:
+
+                                                   N ϕ < π/2,                                     (3.14)
+      (N )
+and Pacc the probability of our estimator error to be small given it is correct, i.e. of the
+event:
+
+                                        |ϕ − ϕ̂| < ϵ | N ϕ < π/2.                                 (3.15)
+
+Then, the optimal number of phase gates N ∗ that maximizes the approximate probability
+of obtaining a valid and accurate estimate is given as
+                                                 (N ′ )     ′
+                N∗ =       arg max              Pvalid · Pacc
+                                                          (N )
+                                                                                                  (3.16)
+                       N ′ =N   min ,...,Nmax
+                                                         π        
+                                                                        −ϵ
+                                                                               
+                  =      arg max        Fϕ̂p ,σ2 ;[a,b]       1 − 2Φ              ,               (3.17)
+                    N ′ =Nmin ,...,Nmax        p         2N ′          σ(N ′ )
+
+where Fϕ̂p ,σ2 ;[a,b] denotes the CDF of the truncated normal distribution, Φ denotes the
+             p
+CDF of the standard normal distribution, and σ(N ′ ) is given as
+                                       1               1
+                           σ(N ′ ) = p         =     p       .                                    (3.18)
+                                         ′
+                                    2 m(N )N ′     ′
+                                                 2N ⌊B/N ′ ⌋
+
+                                         (N )
+Proof. We start by expressing Pvalid , the probability of our estimator to be valid, using
+the CDF of the truncated normal distribution Fϕ̂p ,σ2 ;[a,b] (Theorem 3.2.1)
+                                                                     p
+
+                                                          π                         π 
+         (N )
+       Pvalid = P(N ϕ < π/2 | σ̂p ) = P ϕ <                  | σ̂p = Fϕ̂p ,σ2 ;[a,b]       .      (3.19)
+                                                          2N                p         2N
+3 Methodology                                                                           24
+
+
+ (N )
+Pacc , the probability of our estimate to be accurate, can be rewritten as
+              (N )
+             Pacc  = P(|ϕ − ϕ̂| < ϵ | N ϕ < π/2, σ̂p ) = P(−ϵ < ϕ̂ − ϕ < ϵ | σ̂p )   (3.20)
+
+By Lemma 2.6.3, ϕ̂ is normally distributed around ϕ meaning that ϕ̂ − ϕ is a centered
+normal distribution and thus symmetric across 0. Hence, we can calculate
+    (N )
+   Pacc  = P(−ϵ < ϕ̂ − ϕ < ϵ | σ̂p ) = 1 − 2P(ϕ̂ − ϕ < −ϵ | σ̂p ) = 1 − 2Φ(−ϵ/σ),    (3.21)
+
+where
+                                  1          1
+                             σ= p       = p        .                                 (3.22)
+                               2 m(N )N  2 ⌊B/N ⌋N
+
+Note that the remaining shots m(N ) are a function of N and are chosen such that they
+exhaust the available budget B.
+As we want N ∗ to maximize both probabilities it is chosen as the N that maximizes their
+product
+                                               
+                                                       (N )
+                     P N ϕ < π/2, |ϕ̂ − ϕ| < ϵ = Pvalid · Pacc(N )
+                                                                   .             (3.23)
+
+In other words
+
+                             N∗ =
+                                                          (N )
+                                       arg max          Pvalid · Pacc
+                                                                  (N )
+                                                                       .             (3.24)
+                                    N =Nmin ,...,Nmax
+
+Combining the results yields the claim.
+
+Algorithm 5 implements a subroutine which is immediately suggested by Theorem 3.2.2.
+Note that the subroutine requires no invocations of a quantum computer. We have used
+scipy.stats.truncnorm.cdf as an implementation of Fµ,σ2 ;[a,b] and scipy.special.ndtr
+as an eﬃcient implementation for Φ [36].
+
+Algorithm 5 Statistical safeguard subroutine
+  procedure StatisticalSafeguard(B, Nmin , Nmax , ϵ, ϕ̂p , σp2 , ϕmin , ϕmax )
+     N ∗ ← Nmin ,        P∗ ← 0
+            ′
+     for N = Nmin , . . . , Nmax do
+         m ← ⌊B/N ′ ⌋
+                   1
+         σ←         √
+                2N ′ m                     π 
+         Pvalid ← Fϕ̂p ,σ2 ;[ϕmin ,ϕmax ]
+                         p
+                           ϵ             2N ′
+         Pacc ← 1 − 2Φ −
+                               σ
+         P ← Pvalid · Pacc
+         if P > P ∗ then
+              P ∗ ← P,        N∗ ← N′
+        return N ∗
+
+Algorithm 6 summarizes Binary Search procedure. After obtaining an initial pilot esti-
+mate ϕ̂0 obtained using the safe lower limit Nmin and exploration shots m′ , which are
+determined by parameter grid search, we continuously try to bisect the interval of pos-
+sible N . After the exploration procedure has stopped, we obtain the deepest probe not
+classiﬁed as an overshoot ϕ̂acc , along with its induced asymptotic variance 1/(4m′ Nacc
+                                                                                     2
+                                                                                         ).
+Since Nacc generally increases during the search, this procedure produces a nominally
+3 Methodology                                                                         25
+
+
+
+
+Algorithm 6 Simulate ϕ using Binary Search
+ procedure jSimulatePhiBinarySearch(budget,
+                 k               j     k    ϕmin , ϕmax , m′ , α, ϵ)
+     Nmin ←       π
+                2ϕmax   ,       Nmax ←     π
+                                         2ϕmin   ,   N ← Nmin
+                            ′                    ′
+     ϕ̂ ← Simulate(N, m ),       Bused ← m N
+     ϕ̂acc ← ϕ̂,     Nacc ← N    ▷ Pilot:
+                                                        not classiﬁedas an overshoot
+                                           deepest probe 
+     Calculate ϕ1 such that P ϕ̂ ≤ ϕ1 = α, using ϕ̂ ∼ N ϕ̂acc , 4m1′ N 2   ▷ One-sided
+  lower limit for safe estimates
+
+     L ← Nmin ,       U ← Nmax                        ▷ Lower and upper bound for N
+     N ← N + ⌊(U − N )/2⌋               ▷ Update N to midpoint of the set {N, . . . , U }
+     do
+        if the next probe does not ﬁt in the remaining budget then break
+        ϕ̂ ← Simulate(N, m′ ),      Bused ← Bused + m′ N
+        Nold ← N                                                      ▷ Temporary N
+        if ϕ̂ < ϕ1 then
+            N ← N − ⌊(N − L)/2⌋         ▷ Update N to midpoint of the set {L, . . . , N }
+            U ← Nold                                     ▷ Update upper bound for N
+        else
+            ϕ̂acc ← ϕ̂,   Nacc ← Nold                                  ▷ Sharper pilot
+            N ← N + ⌊(U − N )/2⌋        ▷ Update N to midpoint of the set {N, . . . , U }
+            L ← Nold                                      ▷ Update lower bound for N
+
+            Recompute ϕ1 using the updated value of N and the corresponding variance
+     while Nold ̸= N
+
+       2
+     σacc ← 4m′1N 2
+                 acc
+     Brem ← budget − Bused
+     N ∗ ← StatisticalSafeguard(Brem , Nmin , Nmax , ϵ, ϕ̂acc , σacc
+                                                                 2
+                                                                     , ϕmin , ϕmax )
+                    ∗
+     m ← ⌊Brem /N ⌋         ▷ Calculate shots such that remaining budget is exhausted
+     ϕ̂ ← Simulate(N ∗ , m)
+     return ϕ̂
+3 Methodology                                                                                     26
+
+
+
+sharper pilot than the opening estimate at Nmin and are thus better approximations for
+the statistical safeguard subroutine (Algorithm 5). Our pilot estimate is thus given as
+
+                                   ϕ̂p = ϕ̂acc ,       Np = Nacc ,                m p = m′ .   (3.25)
+
+Although a deeper accepted probe has the smaller nominal variance
+
+                                                    2              1
+                                                   σacc =                     ,                (3.26)
+                                                            4m′ Nacc
+                                                                 2
+
+
+ϕ̂acc is selected because it passed the overshoot test. Its conditional distribution is there-
+fore not exactly Gaussian and may be biased; moreover, a falsely accepted probe may
+already have overshot. We nevertheless approximate it by
+
+                                                 ϕ̂acc | ϕ ≈ N (ϕ, σacc
+                                                                    2
+                                                                        ).                     (3.27)
+
+Thus, the statistical safeguard is a plug-in approximation that captures the increased
+nominal precision of deeper probes but ignores the eﬀects of adaptive selection and false
+acceptance. Accordingly, N ∗ maximizes an approximate success probability rather than
+providing an exact conﬁdence guarantee.
+
+
+3.2.3 Reverse engineering
+
+Similar to Algorithm 6, Reverse Engineering uses the pilot estimate ϕ̂0 to infer Nguess ,
+an approximate optimal value Nopt . However, it uses the pilot estimate ϕ̂0 to directly
+infer Nguess in one guess rather than a sequence of guesses like linear and binary search.
+Hence, the generic pilot from Theorem 3.2.1 is the initial estimate itself:
+
+                                   ϕ̂p = ϕ̂0 ,        Np = Nmin ,                 mp = m′ .    (3.28)
+               j        k
+Since Nopt ≈       π
+                   2ϕ       we set
+                                                                         
+                                                                    π
+                                                   Nguess =                   ,                (3.29)
+                                                                   2ϕ̂0
+and again use the statistical safeguard from Section 3.2.2 to compute N ∗ . The remaining
+budget is then spent on a ﬁnal estimate using this value of N ∗ .
+
+Algorithm 7 Estimate ϕ by “Reverse engineering” N
+ procedure jSimulatePhiReverseEngineer(budget,
+                 k              j      k          ϕmin , ϕmax , m′ , ϵ)
+      Nmin ←         π
+                   2ϕmax       ,        Nmax ←           π
+                                                       2ϕmin
+      ϕ̂0 ← Simulate(Nmin , m′ ), Bused ← m′ Nmin
+      σ0 ← 4m′ N 2
+        2      1
+                jmin k
+      Nguess ← 2πϕ̂                                                      ▷ Infer N from ϕ̂0
+                    0
+      Brem ← budget − Bused
+      N ∗ ← StatisticalSafeguard(Brem , Nmin , Nmax , ϵ, ϕ̂0 , σ02 , ϕmin , ϕmax )
+      m ← ⌊Brem /N ∗ ⌋                     ▷ Shots that exhaust remaining budget
+      ϕ̂ ← Simulate(N ∗ , m)
+      return ϕ̂
+Chapter 4
+
+Results and discussion
+
+4.1 Low-precision regime
+
+Table 4.1 summarizes the performance of all algorithms under low-precision limited-
+resource constraints (ϵ = 10−3 ). Optimal parameters found by grid search can be found
+in Table C.1 in Appendix C.
+
+Table 4.1: Summary of algorithm performance under low-precision constraints ϵ = 10−3
+           for ϕ ∼ U (0.01, 0.1). The table reports both the convergence rate at ﬁxed
+           budget C = 10,000 and the budget required to achieve > 90% convergence.
+           Improvement factors are computed relative to the brute force baseline.
+
+                                        Avg. % converged         Budget for > 90%
+       Algorithm                        (budget = 10,000)           convergence
+                                       (×factor vs baseline)    (×factor vs baseline)
+
+       A. 3: Brute force baseline         56.20% (×1.0)             45,868 (×1.0)
+       A. 4: Linear search                56.6% (×1.007)           43,218 (×1.06)
+       A. 6: Binary search                47.5% (×0.845)           58,396 (×0.79)
+       A. 7: Reverse Engineering         60.30% (×1.073)           37,197 (×1.23)
+       Separable protocol (N = 1)         15.7% (×0.279)          683,132 (×0.067)
+
+The table shows that the separable protocol cannot compete with the approaches building
+on the entangled protocol (Algorithms 3 - 7), as expected from the analysis in Section
+2. Linear search is essentially tied with the baseline in the constrained-budget setting,
+while Reverse Engineering (Algorithm 7) performs best. With respect to the second
+metric (the budget needed for more than 90% of simulations to converge), all adaptive
+strategies except binary search beat the baseline. The poor performance of binary search
+in this setting indicates that the available budget is too small to compensate for its initial
+exploration phase.
+
+
+
+4.2 Budget requirements at high reliability
+
+The ﬁxed-budget comparison in the previous section is useful for the low-resource regime,
+but it only gives a partial view of the algorithms. We therefore focus on the second
+metric: the budget required to achieve more than 90% convergence. This criterion is
+more informative for comparing algorithms in regimes where higher accuracy is required,
+because it measures the resource cost needed to reach a prescribed reliability level.
+
+
+
+                                             27
+4 Results and discussion                                                                                 28
+
+
+Table 4.2: Budget required to achieve > 90% convergence for selected high-precision
+           settings (ϵ = 10−4 ) and prior intervals. Improvement factors are computed
+           relative to the brute force baseline, with values larger than one indicating
+           lower required budget.
+
+                                        Budget                  Budget                  Budget
+                                    (> 90% conv.)           (> 90% conv.)           (> 90% conv.)
+    Algorithm                    (×factor vs baseline)   (×factor vs baseline)   (×factor vs baseline)
+                                       ϵ = 10−4                ϵ = 10−4                ϵ = 10−4
+                                   ϕ ∼ U (0.01, 0.1)      ϕ ∼ U (0.001, 0.01)      ϕ ∼ U (0.001, 0.1)
+
+    A. 3: Brute force baseline     4,504,343 (×1.0)         440,367 (×1.0)         4,516,936 (×1.0)
+    A. 4: Linear search           3,135,633 (×1.44)        416,087 (×1.06)        3,451,483 (×1.31)
+    A. 6: Binary search           3,436,485 (×1.31)        800,957 (×0.55)        4,941,085 (×0.91)
+    A. 7: Reverse Engineering     2,890,389 (×1.56)        362,887 (×1.21)        2,911,267 (×1.55)
+
+
+
+Table 4.2 summarizes algorithm performance with respect to the second metric in the
+high-precision regime ϵ = 10−4 . Compared with the low-precision setting in Table 4.1,
+the adaptive advantage increases substantially when the tolerance is tightened. For the
+prior ϕ ∼ U(0.01, 0.1), both linear search and binary search improve over the baseline.
+Across the other high-precision settings, however, binary search remains less robust and
+can still underperform because of its exploration overhead. The clear overall winner,
+however, is Reverse Engineering, which consistently provides a substantial improvement
+over the baseline and remains the most eﬃcient method.
+Figures 4.1 and 4.2 show the budget-dependent behavior behind the values in Table 4.2.
+Table B.1 supplies additional details and Table C.2 shows the optimal parameters corre-
+sponding to the results in Table 4.2.
+
+
+
+
+Figure 4.1: Convergence versus budget: adaptive estimation reaches the same reliability
+            at a lower budget, and the advantage increases with precision.
+
+Figure 4.1 shows the convergence behavior of all algorithms over diﬀerent thresholds.
+Reverse Engineering reaches each convergence threshold at the lowest budget, while bi-
+nary search only becomes viable at a certain minimum budget. At lower thresholds (e.g.
+50%), the relative advantage of RE over BF is even greater than at 90%. The advantage
+grows as the precision requirement tightens (smaller ϵ). Note that the horizontal axis is
+on a log-scale.
+Figure 4.2 shows the corresponding behavior at the level of estimator error and uncer-
+tainty. The same qualitative pattern appears: Reverse Engineering achieves lower error
+for a given budget, whereas binary search requires a suﬃciently large budget before its
+adaptive search phase pays oﬀ.
+The second data column of Table 4.2 is the least favorable to our adaptive proto-
+4 Results and discussion                                                                  29
+
+
+
+
+Figure 4.2: Estimator error and uncertainty over increasing budget for diﬀerent precision
+            levels ε. Binary search requires a minimum budget for its initial exploration
+            phase; the advantages over the baseline emerge only at higher budgets and
+            precision.
+
+
+cols, and instructively so. Here the upper bound ϕmax = 0.01 forces a large minimum
+Nmin = ⌊π/(2ϕmax )⌋ = 157, so even the non-adaptive brute-force baseline already oper-
+ates at high N and near its per-shot precision limit. The adaptive algorithms therefore
+have little headroom: reverse engineering still needs the least budget (×1.21), the smallest
+margin among the high-precision settings shown. The contrast with the third data col-
+umn illustrates the opposite eﬀect. Both priors share the same lower bound ϕmin = 0.001,
+but the third extends up to ϕmax = 0.1, where Nmin = 15. There the baseline is limited
+to small N and ineﬃcient, so reverse engineering’s freedom to select a much larger N
+per trial yields a substantially larger advantage (×1.55). In short: the adaptive beneﬁt
+grows as the upper bound ϕmax increases and the minimum Nmin = ⌊π/(2ϕmax )⌋ corre-
+spondingly shrinks; a small N baseline leaves the most room for the adaptive protocols
+to exploit larger values of N . Binary search is the clear loser here (×0.55): its conﬁdence-
+bounded bisection spends much of the budget locating N within an already-large interval
+[Nmin , Nmax ], an overhead that is not repaid when Nmin is already high.
+
+
+
+4.3 Scaling with precision
+
+We now isolate the eﬀect of the precision requirement by ﬁxing the prior to
+
+                                      ϕ ∼ U (0.01, 0.1)                                 (4.1)
+
+and varying only the tolerance ϵ.
+
+Table 4.3: Summary of algorithm performance under increasing precision constraints.
+           ϕ ∈ U (0.01, 0.1) @ 90%.
+
+
+           Precision ϵ   Linear search    Binary search     Reverse Engineering
+
+           10−3              1.06×            0.79×                1.23×
+           10−4              1.44×            1.31×                1.56×
+           10−5              1.48×            1.59×                1.72×
+           10−6              1.53×            1.54×                1.72×
+                −7
+           10                1.53×            1.54×                1.72×
+                −8
+           10                1.54×            1.54×                1.72×
+4 Results and discussion                                                                 30
+
+
+
+
+  Figure 4.3: Advantage of adaptive strategies with increased precision requirements.
+
+
+Table 4.3 reports the high-precision results: the relative advantage of the adaptive strate-
+gies increases as the precision requirement tightens and plateaus at ≈ 1.72× in the best
+case (Reverse Engineering). More detailed results can be found in Table B.1 in Appendix
+B. Figure 4.3 further reinforces this, showing that, starting from a target precision of
+ϵ = 10−4 , all adaptive strategies provide a signiﬁcant advantage over the brute force
+baseline.
+The mechanism behind this behavior is a per-trial resource advantage. The ﬁxed-N
+baseline uses
+                                                
+                                             π
+                            N = Nmin =             ,                        (4.2)
+                                           2ϕmax
+which is safe for every admissible value of ϕ, but conservative whenever ϕ ≪ ϕmax . The
+adaptive protocols instead attempt to choose
+                                               π
+                                         N≈                                        (4.3)
+                                               2ϕ
+in each trial.
+For admissible values of N , the entangled estimator variance scales as
+                                                   1
+                                     Var(ϕ̂) ≈                                         (4.4)
+                                                 4mN 2
+by Equation (2.76). Since the total resource cost is C = N m, we have m = C/N , and
+therefore
+                                           1           1
+                            Var(ϕ̂) ≈           2
+                                                  =      .                     (4.5)
+                                       4(C/N )N      4CN
+Thus, for a ﬁxed target accuracy, the required budget scales approximately as
+                                                 1
+                                         C∝        .                                   (4.6)
+                                                 N
+4 Results and discussion                                                                    31
+
+
+
+The budget improvement obtained by using an adaptive value Nadapt instead of the ﬁxed
+baseline value Nmin is therefore approximately
+                                       Cbaseline   Nadapt
+                                                 ≈        .                               (4.7)
+                                        Cadapt     Nmin
+
+Substituting
+                                         π                      π
+                             Nadapt ≈       ,     Nmin ≈            ,                     (4.8)
+                                         2ϕ                   2ϕmax
+gives
+                                       Cbaseline   ϕmax
+                                                 ≈      .                                 (4.9)
+                                        Cadapt      ϕ
+
+The adaptive advantage is therefore largest for small values of ϕ, where the ﬁxed base-
+line choice Nmin is most conservative. This argument is heuristic: it ignores exploration
+overhead, integer rounding of N , safety margins, and failures caused by overshooting. It
+nevertheless explains the qualitative dependence observed in the simulations.
+This also explains the dependence on precision. For loose tolerances, the exploration
+phase consumes a non-negligible part of the total budget, especially for binary search.
+As ϵ decreases, the ﬁnal estimation phase becomes increasingly expensive, so the ﬁxed
+exploration overhead is amortized. The adaptive advantage therefore grows with precision
+and eventually plateaus once the ﬁnal estimation phase dominates the total cost.
+
+
+
+4.4 Broad distributions
+
+In practical quantum sensing applications such as Ramsey-type quantum magnetome-
+try, the unknown parameter is encoded in an accumulated phase that can span a wide
+dynamic range, from very small values (high-precision regime) to larger values, when
+uncertainty is high [38]. This simultaneous requirement of high sensitivity to small phase
+shifts and robustness over a broad phase range motivates the use of an experiment, where
+phase parameters are distributed according to very broad distributions, exceeding one or
+two orders of magnitude, e.g.
+
+                                        ϕ ∼ U (0.01, π/2)                               (4.10)
+
+
+Table 4.4: Summary of algorithm performance for broad distributions ϕ ∼ U(0.01, π/2)
+           at ϵ = 10−3 : average share of simulations that converge, by budget. Linear
+           search dominates at every budget while reverse engineering plateaus.
+
+
+ Budget C = N · m        Brute force     Linear search      Binary search   Reverse engineering
+
+                15,243     19.8%            23.0%               17.5%             19.0%
+                34,362     28.9%            34.7%               27.4%             24.6%
+                77,459     42.0%            47.4%               40.9%             29.7%
+               174,608     59.3%            65.8%               59.0%             34.4%
+               393,597     79.0%            83.2%               77.4%             37.3%
+               887,240     94.0%            95.1%               92.0%             38.1%
+4 Results and discussion                                                                  32
+
+
+
+
+Figure 4.4: Performance comparison of algorithms in a broad distribution setting. Linear
+            search now dominates all other approaches while RE plateaus. RE disadvan-
+            tage fades with smaller ϕmax .
+
+
+Table 4.4 and Figure 4.4 report performance for the broad prior ϕ ∼ U (0.01, π/2). Here
+ϕmax is large, so Nmin is very small (ϕmax = π/2 implies Nmin = 1), which especially
+penalizes the non-adaptive brute-force baseline. Linear search now dominates at every
+budget, beating both the baseline and reverse engineering by a widening margin. Reverse
+engineering, by contrast, plateaus at roughly 38% and does not improve further, no matter
+how large the budget. The reason is that reverse engineering infers N ≈ π/(2ϕ̂0 ) from
+a single initial estimate taken at Nmin = 1, which is extremely coarse: a small error
+in ϕ̂0 is ampliﬁed into a large error in the inferred N , so the protocol overshoots, the
+estimator aliases (N ϕ > π/2), and those trials never converge. Linear search instead
+walks N upward with an overshoot test, avoiding this single-shot mistake, and therefore
+thrives precisely where reverse engineering fails. The eﬀect is strongest at ϕmax = π/2
+and fades as ϕmax shrinks: a larger Nmin gives reverse engineering a more reliable ﬁrst
+estimate, so it recovers and eventually wins again for the narrower priors used elsewhere
+in this work.
+
+
+
+4.5 Scope and limitations
+
+A few caveats should be kept in mind. First, all reported gains are budget ratios at
+a ﬁxed reliability, not asymptotic separations: given enough budget every protocol —
+including the baseline — eventually converges, so any single ﬁxed-budget margin shrinks
+at large budget (cf. Figure 4.1). Second, we assume a uniform prior over ϕ whose order of
+magnitude is known; a scale-invariant (log-uniform) prior would place more mass on small
+ϕ and further favor the adaptive protocols, so our ﬁgures are conservative in that respect.
+Third, the adaptive advantage is inherited from the maximally entangled GHZ estimator,
+which is diﬃcult to realise experimentally; the qualitative ranking should carry over to
+the sequential single-qubit protocol (Section 2.4), but the absolute numbers would diﬀer.
+Finally, Reverse Engineering degrades as the prior reaches ϕmax → π/2 (Section 4.4),
+where its single coarse initial estimate is unreliable; linear search is the robust choice in
+that regime.
+Chapter 5
+
+Conclusion and Outlook
+This work addresses the research question of optimal quantum metrology under ﬁnite
+resource constraints and shows that the answer depends strongly on the available budget,
+the width of the parameter distribution, and the required estimation precision.
+We demonstrate the quantum advantage of maximally entangled states over separa-
+ble protocols. Analytically, we show that entanglement improves achievable precision
+from the standard quantum limit to the Heisenberg limit, and we conﬁrm these ﬁndings
+through numerical simulations. We then develop two-phase adaptive strategies based on
+the maximally entangled protocol. In these schemes, the ﬁrst phase estimates the optimal
+number of U (ϕ) gates N , which is then used in the second phase to measure the phase
+parameter with improved eﬃciency.
+In the ﬁrst setting (ﬁxed budget of 10 000, low precision ϵ = 10−3 ; Section 4.1), the
+convergence rate achieved within the budget improved only modestly over the baseline
+Brute Force algorithm (Algorithm 3). Reverse Engineering (Algorithm 7) attained the
+highest convergence rate (60.3% versus 56.2% for the baseline), linear search essentially
+tied the baseline, and binary search fell behind, as its costly initial exploration phase
+does not pay oﬀ at such a low budget.
+Under the second metric — the budget required for more than 90% of runs to converge
+— the picture is more favorable to the adaptive protocols. Already at low precision
+(ϵ = 10−3 ), Reverse Engineering needs about 1.23× less budget than the baseline (linear
+search roughly ties it, while binary search still lags). For the ﬁxed prior ϕ ∼ U (0.01, 0.1),
+all three adaptive strategies beat the baseline once ϵ = 10−4 , and the advantage grows as
+the precision requirement tightens, plateauing at roughly 1.72× for Reverse Engineering.
+A tighter tolerance rewards the larger phase-gate count N that the adaptive search
+selects, which makes Reverse Engineering the clear winner in this narrow-prior regime.
+When ϕ instead spans a broad dynamic range, from very small (ϕ ≈ 10−2 ) up to large
+values (ϕ ≈ π/2), the ranking changes. Reverse Engineering’s single, coarse initial esti-
+mate breaks down when Nmin is small, capping its convergence rate regardless of budget,
+whereas linear search remains robust and dominates at every budget. Linear search is
+therefore the strategy of choice for broad priors.
+These results suggest that adaptive protocols can be relevant for resource-constrained
+quantum metrology, especially in regimes where high precision is required or where the
+prior distribution of ϕ spans a wide dynamic range.
+For future work, several directions are promising. In this work we focused exclusively
+on a local, frequentist perspective; a global Bayesian approach may provide additional
+insights. Hervas et al. [39] have extended the quantum Cramér-Rao bound to a global
+setting, which could serve as a starting point for such studies. Additionally, a Bayesian
+approach could circumvent a major issue in the exploration phase of the adaptive al-
+gorithms. Each protocol is limited by the fact that the estimator ϕ̂ is only valid under
+
+
+
+                                             33
+5 Conclusion and Outlook                                                               34
+
+
+
+the condition N ϕ̂ < π/2, meaning that estimates, where this condition is not fulﬁlled
+(for example if N was chosen too large), have to be discarded. The likelihood p(D | ϕ),
+where D corresponds to the observed data, however, is not limited by this problem. Using
+the likelihood and Bayesian inference, we can sequentially update our belief about the
+distribution of ϕ without having to throw away any expensively simulated information.
+This would especially beneﬁt sequential algorithms like Linear search and Binary search
+(Algorithms 4 and 6).
+Second, the problem of multiparameter estimation could be explored. The Holevo quan-
+tum Cramér-Rao bound, as described by Sidhu et al. [40] provides a rigorous framework
+for simultaneous estimation of incompatible parameters.
+Third, it may be valuable to frame the adaptive optimization of circuit parameters as a
+reinforcement learning task. Such an approach could be particularly useful because the
+optimal parameters can change dynamically during a single execution of the algorithm,
+depending on intermediate measurement outcomes. Modeling the problem in this way
+would allow the algorithm to adapt to these variations in real time because RL natu-
+rally handles sequential decision-making under uncertainty. A trained agent could even
+combine strategies: for a broad ϕ distribution, it might employ linear search, while for a
+narrow distribution, it could use the Reverse Engineering approach.
+Finally, experimental validation of these algorithms in a laboratory setting would be
+crucial to conﬁrm their practical performance, as unforeseen challenges may arise in
+real-world implementations. In practice, experimentally feasible states such as NOON
+states [41, 17, 22] and less exotic states, such as squeezed states are used in a Mach-
+Zehnder interferometer to perform accurate phase measurements instead of GHZ states
+[15]. Because in an experiment we cannot rely on the maximally entangled GHZ state
+that we have used throughout for each adaptive strategy, we could instead build the
+adaptive strategies on the separable protocol. The advantage over a separable “brute
+force” baseline could be even greater there, and might even approach the performance of
+NOON states.
+Overall, this work demonstrates that adaptive choice of the phase-gate count N can
+substantially reduce the required budget in idealized ﬁnite-resource quantum-metrology
+simulations, with the best strategy depending on the prior width and target precision.
+These conclusions are obtained in an ideal noiseless model. Including decoherence, im-
+perfect gates, state-preparation cost, and measurement errors may change the absolute
+budgets and could also aﬀect the ranking of the algorithms.
+Bibliography
+ 1
+     J. Liu et al., Quantum Fisher information matrix and multiparameter estimation, Jour-
+     nal of Physics A: Mathematical and Theoretical 53, 023001 (2020) 10.1088/1751-8121
+     /ab5d4d, arXiv:1907.08037 [quant-ph].
+ 2
+     L. Pezzè et al., Quantum metrology with nonclassical states of atomic ensembles, Re-
+     views of Modern Physics 90, 035005 (2018) 10.1103/RevModPhys.90.035005.
+ 3
+     D. Braun et al., Quantum-enhanced measurements without entanglement, Reviews of
+     Modern Physics 90, 035006 (2018) 10.1103/RevModPhys.90.035006.
+ 4
+     S. L. Braunstein and C. M. Caves, Statistical distance and the geometry of quantum
+     states, Phys. Rev. Lett. 72, 3439–3443 (1994) 10.1103/PhysRevLett.72.3439.
+ 5
+     M. G. A. Paris, Quantum estimation for quantum technology, (2008) 10.48550/ARXI
+     V.0804.2981, https://arxiv.org/abs/0804.2981, pre-published.
+ 6
+     V. Giovannetti, S. Lloyd, and L. Maccone, Advances in Quantum Metrology, Nature
+     Photonics 5, 222–229 (2011) 10.1038/nphoton.2011.35, arXiv:1102.2318 [quant-ph].
+ 7
+     R. Kaubruegger and A. M. Kaufman, Progress in quantum metrology and applications
+     for optical atomic clocks, (2025) 10.48550/ARXIV.2512.02202, https://arxiv.org/abs
+     /2512.02202, pre-published.
+ 8
+     M. G. Hall et al., Metrology for MRI: the ﬁeld youve never heard of, Magnetic Reso-
+     nance Materials in Physics, Biology and Medicine 38, 387–412 (2025) 10.1007/s10334
+     -025-01238-2.
+ 9
+     S. Beltrán-Romero et al., Quantum Metrology of Spin Sensing with Free Space Elec-
+     trons, (2025) 10 . 48550 / ARXIV . 2509 . 14982, https : / / arxiv . org / abs / 2509 . 14982,
+     pre-published.
+10
+     G. Abrahams et al., Quantum spin resonance in engineered proteins for multimodal
+     sensing, Nature 649, 1172–1179 (2026) 10.1038/s41586-025-09971-3.
+11
+     H. J. Kimble et al., Conversion of conventional gravitational-wave interferometers into
+     quantum nondemolition interferometers by modifying their input and/or output optics,
+     Physical Review D 65, 022002 (2001) 10.1103/PhysRevD.65.022002.
+12
+     D. Ganapathy et al., Broadband Quantum Enhancement of the LIGO Detectors with
+     Frequency-Dependent Squeezing, Physical Review X 13, 041021 (2023) 10.1103/Phys
+     RevX.13.041021.
+13
+     W. Jia et al., Squeezing the quantum noise of a gravitational-wave detector below the
+     standard quantum limit, Science 385, 1318–1321 (2024) 10.1126/science.ado8069.
+14
+     V. Giovannetti, S. Lloyd, and L. Maccone, Quantum metrology, Physical Review Let-
+     ters 96, 010401 (2006) 10.1103/PhysRevLett.96.010401, arXiv:quant-ph/0509179.
+15
+     P. Kok, S. L. Braunstein, and J. P. Dowling, Quantum lithography, entanglement and
+     Heisenberg-limited parameter estimation, Journal of Optics B: Quantum and Semiclas-
+     sical Optics 6, S811–S815 (2004) 10.1088/1464-4266/6/8/029.
+16
+     J. Koﬂer, Quantum Information, Lecture Notes (Johannes Kepler University Linz,
+     2024).
+
+
+
+                                                 35
+Bibliography                                                                           36
+
+
+17
+     J. Koﬂer, Quantum Metrology, Lecture Notes (Johannes Kepler University Linz, 2025).
+18
+     J. Preskill, Quantum computing and the entanglement frontier, (2012) 10.48550/ARX
+     IV.1203.5813, https://arxiv.org/abs/1203.5813, pre-published.
+19
+     S. L. Braunstein, C. M. Caves, and G. Milburn, Generalized Uncertainty Relations:
+     Theory, Examples, and Lorentz Invariance, Annals of Physics 247, 135–173 (1996)
+     10.1006/aphy.1996.0040.
+20
+     H. Cramér, Mathematical methods of statistics, Vol. 9, Princeton Mathematical Series
+     (Princeton University Press, 1946).
+21
+     R. A. Fisher, On the mathematical foundations of theoretical statistics, Philosophi-
+     cal Transactions of the Royal Society of London. Series A, Containing Papers of a
+     Mathematical or Physical Character 222, 309–368 (1922) 10.1098/rsta.1922.0009.
+22
+     G. Tóth and I. Apellaniz, Quantum metrology from a quantum information science
+     perspective, Journal of Physics A: Mathematical and Theoretical 47, 424006 (2014)
+     10.1088/1751-8113/47/42/424006.
+23
+     R. Kueng, Introduction to Quantum Computing, Lecture notes (Johannes Kepler Uni-
+     versity Linz, 2024).
+24
+     M. A. Nielsen and I. L. Chuang, Quantum Computation and Quantum Information:
+     10th Anniversary Edition, 1st ed. (Cambridge University Press, June 5, 2012), 10.101
+     7/CBO9780511976667.
+25
+     W. Yan et al., Precision Magnetic Field Sensing with Dual Multi-Wave Atom Interfer-
+     ometer, Sensors 23, 173 (2022) 10.3390/s23010173.
+26
+     A. Berzins et al., Impact of microwave phase noise on diamond quantum sensing,
+     Physical Review Research 6, 043148 (2024) 10.1103/PhysRevResearch.6.043148.
+27
+     P. Asenbaum et al., Phase Shift in an Atom Interferometer due to Spacetime Curvature
+     across its Wave Function, Physical Review Letters 118, 183602 (2017) 10.1103/Phys
+     RevLett.118.183602.
+28
+     N. Christensen and R. Meyer, Parameter estimation with gravitational waves, Reviews
+     of Modern Physics 94 (2022) 10.1103/revmodphys.94.025001.
+29
+     W. Pauli, Zur Quantenmechanik des magnetischen Elektrons, Zeitschrift für Physik
+     43, 601–623 (1927) 10.1007/BF01397326.
+30
+     B. C. Hall, Quantum Theory for Mathematicians, Vol. 267, Graduate Texts in Mathe-
+     matics (Springer New York, New York, NY, 2013), 10.1007/978-1-4614-7116-5.
+31
+     J. Wilkens, Quantum Circuit Library, Jan. 2023, Available at: https://github.com/wil
+     kensJ/drawio-library.
+32
+     D. M. Greenberger, M. A. Horne, and A. Zeilinger, Going beyond bell’s theorem, (2007)
+     arXiv:0712.0921 [quant-ph], https://arxiv.org/abs/0712.0921, pre-published.
+33
+     D. Petz and C. Ghinea, Introduction to Quantum Fisher Information, in Quantum
+     Probability and Related Topics (Jan. 2011), 10.1142/9789814338745_0015.
+34
+     J. L. Doob, The Limiting Distributions of Certain Statistics, The Annals of Mathe-
+     matical Statistics 6, 160–169 (1935) 10.1214/aoms/1177732594.
+35
+     H. Zheng et al., Quantum phase estimation with a general binary-outcome measure-
+     ment, Results in Physics 43, 106051 (2022) 10.1016/j.rinp.2022.106051.
+36
+     P. Virtanen et al., SciPy 1.0: Fundamental algorithms for scientiﬁc computing in
+     python, Nature Methods 17, 261–272 (2020) 10.1038/s41592-019-0686-2.
+37
+     T. Bayes Rev., An essay toward solving a problem in the doctrine of chances, Phil.
+     Trans. Roy. Soc. Lond. 53, 370–418 (1764) 10.1098/rstl.1763.0053.
+Bibliography                                                                         37
+
+
+38
+     V. Slepnev, A. Gubaydullin, and V. Vinokur, Phase estimation algorithms for quantum
+     enhanced magnetometry with artiﬁcial atoms, Scientiﬁc Reports 16, 617 (2025) 10.10
+     38/s41598-025-30179-y.
+39
+     J. R. Hervas et al., Beyond the Quantum Cramér-Rao Bound, Physical Review Letters
+     134, 010804 (2025) 10.1103/PhysRevLett.134.010804.
+40
+     J. S. Sidhu et al., Tight Bounds on the Simultaneous Estimation of Incompatible Pa-
+     rameters, Physical Review X 11, 011028 (2021) 10.1103/PhysRevX.11.011028.
+41
+     Z. Rao et al., High-Performance NOON State from a Quantum Dot Single Photon for
+     Supersensitive Optical Phase Measurement, Photonics 11, 512 (2024) 10.3390/photon
+     ics11060512.
+     Appendix A
+
+     Code examples
+
+ 1   import numpy as np
+ 2
+
+ 3   def simulate(rng, phi, m, n, n_simulations=1):
+ 4       shots_mat = rng.random([n_simulations, m]) < np.cos(n * phi) ** 2
+ 5       return shots_mat[0] if n_simulations == 1 else shots_mat
+ 6
+
+ 7
+
+ 8   def simulate_errors(rng, phi, m, N, n_simulations=1, method=None):
+ 9       N = max(N, 1)
+10
+
+11       if method == "binomial":
+12           if m <= 0: # no budget left
+13               return np.nan
+14           p = np.cos(N * phi) ** 2
+15           if n_simulations == 1:
+16               hits = rng.binomial(m, p)
+17               return 1 / N * np.arccos(np.sqrt(hits / m))
+18           hits = rng.binomial(m, p, size=n_simulations)
+19           return np.mean(1 / N * np.arccos(np.sqrt(hits / m)))
+20
+
+21       if n_simulations == 1:
+22           shots_vec = simulate(rng, phi, m, N, n_simulations)
+23           hits = np.sum(shots_vec)
+24           prob_zero = hits / m
+25           phi_hat = 1 / N * np.arccos(np.sqrt(prob_zero))
+26       else:
+27           shots_mat = simulate(rng, phi, m, N, n_simulations)
+28           hits_vec = np.sum(shots_mat, axis=1)
+29           prob_zero_vec = hits_vec / m
+30           phi_estimates_vec = 1 / N * np.arccos(np.sqrt(prob_zero_vec))
+31           phi_hat = np.mean(phi_estimates_vec)
+32
+
+33       return phi_hat
+
+                  Listing A.1: Python implementation of Simulate function
+
+
+
+
+                                            38
+     Appendix A Code examples                                                     39
+
+
+
+ 1   import numpy as np
+ 2   from sim import simulate_errors
+ 3
+
+ 4   def find_phi_fixed_budget_brute_force(rng, phi, phi_max, phi_min, budget):
+ 5       N_min = max(np.pi//(2*phi_max), 1)
+ 6
+
+ 7       m = int(budget/N_min)
+ 8       phi_hat = simulate_errors(rng, phi, m, N_min)
+ 9       budget_used = m * N_min
+10
+
+11       return phi_hat, budget_used
+
+                Listing A.2: Python implementation of Brute force algorithm
+     Appendix A Code examples                                                  40
+
+
+
+ 1   import numpy as np
+ 2   from sim import simulate_errors
+ 3
+
+ 4   def find_phi_fixed_budget_linear_search(rng, phi, phi_max, phi_min,
+         m_exploration, budget, lookback_window=5, safeguard=1, inc=1):
+ 5       N_min = max(np.pi // (2 * phi_max), 1)
+ 6       N_max = max(np.pi // (2 * phi_min), 1)
+ 7       N = max(1, N_min)
+ 8
+
+ 9       if m_exploration * N > budget:
+10           return np.inf, budget
+11
+
+12       phi_hat_list = []
+13       counter = 0
+14       budget_used = 0
+15       r_mean = 0
+16       done = False
+17       while not done:
+18           phi_hat = simulate_errors(rng, phi, m_exploration, N)
+19           budget_used += N * m_exploration
+20           phi_hat_list.append(phi_hat)
+21
+
+22           r_mean_new = np.mean(phi_hat_list)
+23           if len(phi_hat_list) >= 2 and r_mean_new < r_mean:
+24               counter += 1
+25           else:
+26               counter = 0
+27           r_mean = r_mean_new
+28
+
+29           if counter >= lookback_window:
+30               N -= lookback_window * inc
+31               done = True
+32           elif N >= N_max or budget_used >= budget:
+33               done = True
+34           else:
+35               N += inc
+36
+
+37       remaining_budget = budget - budget_used
+38       if remaining_budget <= 0:
+39           idx = max(0, len(phi_hat_list) - lookback_window)
+40           return phi_hat_list[idx], budget_used
+41
+
+42       N = max(1, N - safeguard)
+43       m = int(remaining_budget / N)
+44       phi_hat = simulate_errors(rng, phi, m, N)
+45       budget_used += m * N
+46       return phi_hat, budget_used
+
+               Listing A.3: Python implementation of Linear search algorithm
+     Appendix A Code examples                                                     41
+
+
+
+ 1   import numpy as np
+ 2   from sim import simulate_errors
+ 3   from scipy.stats import norm
+ 4
+
+ 5   def find_phi_fixed_budget_binary_search(rng, phi, phi_max, phi_min,
+         m_exploration, budget, safeguard=1, conf=0.95):
+ 6       N_min = max(np.pi//(2*phi_max), 1)
+ 7       N_max = max(np.pi//(2*phi_min), 1)
+ 8       N = max(1, N_min)
+ 9
+
+10       phi_hat = simulate_errors(rng, phi, m_exploration, N)
+11       budget_used = m_exploration * N
+12
+
+13       phi_1 = norm.ppf(1 - conf, phi_hat, np.sqrt(1 / (4 * m_exploration * N
+         **2)))
+14
+
+15       lb = N_min
+16       ub = N_max
+17       N += (ub - N) // 2
+18
+
+19       done = False
+20       while not done:
+21           phi_hat = simulate_errors(rng, phi, m_exploration, N)
+22           budget_used += m_exploration * N
+23
+
+24           temp_N = N
+25           if phi_hat < phi_1:
+26               N -= (N - lb) // 2
+27               ub = temp_N
+28           else:
+29               N += (ub - N) // 2
+30               lb = temp_N
+31
+
+32               # update phi_1
+33               phi_1 = norm.ppf(1 - conf, phi_hat, np.sqrt(1 / (4 *
+         m_exploration * N**2)))
+34
+
+35           if temp_N == N or N < N_min or N > N_max or budget_used >= budget:
+36               done = True
+37
+
+38       remaining_budget = budget - budget_used
+39       if remaining_budget <= 0:
+40           return phi_hat, budget_used
+41
+
+42       N = max(N - safeguard, 1) # to avoid overshooting
+43       m = int(remaining_budget/N)
+44
+
+45       phi_hat = simulate_errors(rng, phi, m, N)
+46       budget_used += m * N
+47
+
+48       return phi_hat, budget_used
+
+               Listing A.4: Python implementation of Binary search algorithm
+     Appendix A Code examples                                                     42
+
+
+
+ 1   import numpy as np
+ 2   from sim import simulate_errors
+ 3
+
+ 4   def find_phi_fixed_budget_reverse_engineering(rng, phi, phi_max, phi_min,
+         m_exploration, budget, safeguard=0.9):
+ 5       N_min = max(np.pi//(2*phi_max), 1)
+ 6
+
+ 7       phi_hat = 0
+ 8
+
+ 9       while phi_hat == 0:
+10           phi_hat = simulate_errors(rng, phi, m_exploration, N_min)
+11           budget_used = m_exploration * N_min
+12
+
+13       N = int(np.pi//(2*phi_hat)*safeguard)
+14
+
+15       remaining_budget = budget - budget_used
+16       if remaining_budget <= 0:
+17           return phi_hat, budget_used
+18
+
+19       m = int(remaining_budget/N)
+20       phi_hat = simulate_errors(rng, phi, m, N)
+21
+
+22       budget_used += N * m
+23
+
+24       return phi_hat, budget_used
+
+            Listing A.5: Python implementation of Reverse Engineering algorithm
+Appendix B
+
+Supplementary simulation results
+
+Table B.1: Best adaptive-vs-baseline budget ratio across convergence thresholds (higher
+           is better). Winner is the algorithm achieving the highest ratio.
+
+
+   Scenario                   50%      80%     90%      95%    Winner
+
+   U(0.01, 0.1), ϵ =1e-03     1.35×   1.27×    1.23×   1.12×   Reverse engineering
+   U(0.01, 0.1), ϵ =1e-04     1.84×   1.70×    1.56×   1.47×   Reverse engineering
+   U(0.01, 0.1), ϵ =1e-05     2.13×   1.87×    1.72×   1.58×   Reverse engineering
+   U(0.01, 0.1), ϵ =1e-06     2.16×   1.88×    1.72×   1.61×   Reverse engineering
+   U(0.01, 0.1), ϵ =1e-07     2.17×   1.88×    1.72×   1.61×   Reverse engineering
+   U(0.01, 0.1), ϵ =1e-08     2.17×   1.88×    1.72×   1.61×   Reverse engineering
+   U(0.001, 0.01), ϵ =1e-03   0.97×   1.09×    1.02×   0.97×   Linear search
+   U(0.001, 0.01), ϵ =1e-04   1.25×   1.26×    1.21×   1.19×   Reverse engineering
+   U(0.001, 0.01), ϵ =1e-05   1.82×   1.67×    1.59×   1.46×   Reverse engineering
+   U(0.001, 0.01), ϵ =1e-06   2.07×   1.81×    1.73×   1.58×   Reverse engineering
+   U(0.001, 0.01), ϵ =1e-07   2.07×   1.81×    1.72×   1.58×   Reverse engineering
+   U(0.001, 0.01), ϵ =1e-08   2.06×   1.79×    1.72×   1.58×   Reverse engineering
+   U(0.001, 0.1), ϵ =1e-04    2.05×   1.68×    1.55×   1.41×   Reverse engineering
+   U(0.001, 0.1), ϵ =1e-06    2.56×   2.00×    1.73×   1.59×   Reverse engineering
+
+
+
+
+                                          43
+Appendix C
+
+Optimal algorithm parameters
+
+This appendix reports the optimal parameters for the adaptive algorithms found by
+parameter grid searches.
+
+Table C.1: Winning parameters for Table 4.1, ﬁxed budget 10,000 (ϵ = 10−3 , U(0.01, 0.1))
+
+
+ Algorithm               Optimal parameters
+
+ Linear search           m_exploration=10, lookback_window=1, safeguard=5, inc=5
+ Binary search           m_exploration=11, safeguard=5, conf=0.5
+ Reverse Engineering     m_exploration=95, safeguard=0.8
+
+
+             Table C.2: Winning parameters at the 90% convergence budget.
+
+
+ Algorithm     ϵ = 10−3 , U(0.01,0.1)   ϵ = 10−4 , U(0.01,0.1)   ϵ = 10−4 , U(0.001,0.01)   ϵ = 10−4 , U(0.001,0.1)
+                m_exploration=28,        m_exploration=97,        m_exploration=3,           m_exploration=74,
+               lookback_window=2,       lookback_window=5,       lookback_window=5,         lookback_window=5,
+ L-search          safeguard=3,            safeguard=1,             safeguard=3,                safeguard=2,
+                       inc=2                   inc=1                    inc=2                      inc=1
+                 (@budget 43,218)       (@budget 3,135,633)       (@budget 416,087)         (@budget 3,451,483)
+                 m_exploration=37,      m_exploration=936,        m_exploration=63,         m_exploration=201,
+                    safeguard=2,           safeguard=2,             safeguard=2,               safeguard=2,
+ B-search
+                      conf=0.5               conf=0.9                  conf=0.5                  conf=0.5
+                  (@budget 58,396)      (@budget 3,436,485)       (@budget 800,957)         (@budget 4,941,085)
+               m_exploration=354,       m_exploration=2691,      m_exploration=192,         m_exploration=8343,
+ Rev Eng         safeguard=0.85            safeguard=0.95          safeguard=0.85              safeguard=0.9
+                (@budget 37,197)         (@budget 2,890,389)      (@budget 362,887)          (@budget 2,911,267)
+
+
+
+
+                                            44
+

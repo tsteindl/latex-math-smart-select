@@ -1,0 +1,167 @@
+% \cleardoubleoddpage
+% \section{High-Precision results}
+% \label{sec:results:high-prec}
+
+% \begin{table}[ht]
+% \centering
+% \scriptsize
+% \caption{Summary of algorithm performance for low- and high-precision settings. 
+% Budgets show the cost required to achieve $>95\%$ convergence. Note that the last column represents findings for $\phi_\text{max}=0.1$, so parameters $\phi$
+% are sampled from a broader distribution than in the other cases.}
+% \label{tab:summary-all}
+% \begin{tabular}{l c c c c}
+% \toprule
+% Algorithm
+% & \makecell{Budget\\ ($>95\%$ conv.) \\ $\epsilon=10^{-3}$ \\ $\phi \sim \mathcal{U}(0.01,0.1)$}
+% & \makecell{Budget\\ ($>95\%$ conv.) \\ $\epsilon=10^{-4}$ \\ $\phi \sim \mathcal{U}(0.01,0.1)$}
+% & \makecell{Budget\\ ($>95\%$ conv.) \\ $\epsilon=10^{-4}$ \\ $\phi \sim \mathcal{U}(0.001,0.01)$}
+% & \makecell{Budget\\ ($>95\%$ conv.) \\ $\epsilon=10^{-4}$ \\ $\phi \sim \mathcal{U}(0.001,0.1)$} \\
+% \midrule
+
+% A. \ref{alg:brute-force}: Brute force
+% % A. \ref{alg:brute-force}
+
+% & 65{,}500
+% % & 5,050,000
+% & 6,450,000
+% % & 628,000 
+% & 628,000
+% & 5,591,385
+% \\
+
+% A. \ref{alg:linear-search}: Linear search
+% % A. \ref{alg:linear-search}
+% & 66{,}707
+% % & 3,500,000
+% & 7,255,380
+% % & 776,004 
+% & 686,518
+% & 5,608,445
+% \\
+
+% A. \ref{alg:binary-search}: Binary search
+% % A. \ref{alg:binary-search}
+% & 117{,}194
+% % & 4,250,000
+% & 9,062,907
+% % & 1,380,182 
+% & 1,372,431
+% & 10,590,461
+% \\
+
+% A. \ref{alg:reverse-engineering}: Reverse Engineering
+% % A. \ref{alg:reverse-engineering}
+% % & 62,000
+% & 87{,}976
+% % & 4,300,000
+% & 6,733,795
+% % & 992,445
+% & 928,318
+% & 17,780,896
+% \\
+
+% % \makecell[l]{\ref{alg:reverse-engineering}/ Reverse Engineering \\ (increased exploration)}
+% % & 54,000
+% % & 3,350,000
+% % & -- \\
+
+% \bottomrule
+% \end{tabular}
+% \end{table}
+
+
+
+% In the low-precision setting, our improvements over the Brute Force algorithm were modest, 
+% and the Linear and Binary Search strategies were prohibitively expensive. 
+
+% When higher precision is required ($\epsilon = 10^{-4}$), the situation changes: 
+% Algorithms \ref{alg:linear-search} through \ref{alg:reverse-engineering} become more viable, 
+% as their adaptive strategies make better use of the available resources. 
+
+% Table \ref{tab:summary-all} summarizes the results. 
+% We observe that, when resource constraints are relaxed, the adaptive algorithms achieve a marked improvement over the Brute Force approach.
+
+% In the low-precision setting, our improvements over the Brute Force algorithm were modest, 
+% and the Binary Search and Reverse Engineering strategies were prohibitively expensive. 
+% When higher precision is required ($\epsilon = 10^{-4}$), the situation changes: 
+% Algorithm \ref{alg:binary-search} and \ref{alg:reverse-engineering} become more viable, 
+% as their adaptive strategies make better use of the available resources. 
+% However, in no case the presented algorithms were able to surpass the baseline's (Brute force) performance.
+% Table \ref{tab:summary-all} summarizes the results for multiple settings with differing distribution of
+% $\phi$ and varying precision requirements $\epsilon$. 
+
+% We observe that, when resource constraints are relaxed, the adaptive algorithms achieve a marked improvement over the Brute Force approach.
+
+% In the low-precision setting, our improvements over the Brute Force algorithm were modest, 
+% and the Binary Search and Reverse Engineering strategies were prohibitively expensive. 
+% When higher precision is required ($\epsilon = 10^{-4}$), results are similar. 
+
+
+% ---------------------------------------------------------------
+% ---------------------------------------------------------------
+% ---------------------------------------------------------------
+% ---------------------------------------------------------------
+
+% \begin{table}[ht]
+% \centering
+% \scriptsize
+% \caption{Summary of algorithm performance for broad distributions.
+% Table shows the average share (in $\%$) of simulations to converge i.e. achieve an absolute error: $|\phi-\hat\phi|<\epsilon$.}
+% \label{tab:summary-broad}
+% \begin{tabular}{l c c c c c}
+% \toprule
+% % Algorithm
+% % Algo
+% \makecell{
+%     Algo- \\
+%     rithm
+% }
+% & \makecell{Avg. $\%$ converged \\ (budget=$10{,}000$) \\ $\epsilon=10^{-3}$ \\ $\phi \sim \mathcal{U}(0.01,\pi/2)$}
+% & \makecell{Avg. $\%$ converged \\ (budget=$100{,}000$) \\ $\epsilon=10^{-3}$ \\ $\phi \sim \mathcal{U}(0.01,\pi/2)$}
+% & \makecell{Avg. $\%$ converged \\ (budget=$100{,}000$) \\ $\epsilon=10^{-3}$ \\ $\phi \sim \mathcal{U}(0.01,\pi/4)$}
+% & \makecell{Avg. $\%$ converged \\ (budget=$100{,}000$) \\ $\epsilon=10^{-3}$ \\ $\phi \sim \mathcal{U}(0.01,\pi/8)$}
+% & \makecell{Avg. $\%$ converged \\ (budget=$100{,}000$) \\ $\epsilon=10^{-3}$ \\ $\phi \sim \mathcal{U}(0.01,\pi/16)$} \\
+% \midrule
+
+% % A. \ref{alg:brute-force}: Brute force
+% % A. \ref{alg:brute-force}
+% \ref{alg:brute-force}: BF
+% & 15.9\%
+% & 46.7\%
+% & 61.7\%
+% & 80.0\%
+% & 90.7\%
+% \\
+
+% % A. \ref{alg:linear-search}: Linear search
+% % A. \ref{alg:linear-search}
+% \ref{alg:linear-search}: LS
+% & 19.3\%
+% & 56.5\%
+% & 69.7\%
+% & 85.3\%
+% & 95.4\%
+% \\
+
+% % A. \ref{alg:binary-search}: Binary search
+% % A. \ref{alg:binary-search}
+% \ref{alg:binary-search}: BS
+% & 15.4\%
+% & 54.7\%
+% & 59.5\%
+% & 81.9\%
+% & 93.9\%
+% \\
+
+% % A. \ref{alg:reverse-engineering}: Reverse Engineering
+% % A. \ref{alg:reverse-engineering}
+% \ref{alg:reverse-engineering}: RE
+% & 15.5\%
+% & 29.3\%
+% & 57.2\%
+% & 84.9\%
+% & 96.3\%
+% \\
+% \bottomrule
+% \end{tabular}
+% \end{table}

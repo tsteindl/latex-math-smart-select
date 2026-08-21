@@ -1,0 +1,95 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% 
+\cleardoubleoddpage%  Make sure to start each chapter on a new odd page
+\chapter{Introduction}
+% \section{Introduction}
+\label{sec:introduction}
+
+% \section{Motivation}
+% \label{sec:introduction:motivation}
+Several fields of quantum technology including quantum computation, quantum cryptography, and quantum metrology have shown impressive progress both in theory and laboratory experiments.
+Among these, quantum metrology appears particularly promising with regard to near-term practical implementation \cite{liuQuantumFisherInformation2020a}.
+
+Quantum metrology studies how to make high-resolution measurements of physical parameters using quantum systems and quantum resources, particularly quantum entanglement \cite{pezzeQuantumMetrologyNonclassical2018, braunQuantumenhancedMeasurementsEntanglement2018,braunsteinStatisticalDistanceGeometry1994,parisQuantumEstimationQuantum2008a,giovannettiAdvancesQuantumMetrology2011}.
+The field develops techniques that enable measurement of certain physical quantities of interest, including phases, frequencies, and magnetic fields.
+Applications include atomic clocks \cite{kaubrueggerProgressQuantumMetrology2025}, magnetic resonance imaging \cite{hallMetrologyMRIField2025}, precision spectroscopy \cite{beltran-romeroQuantumMetrologySpin2025}, and even biotechnology \cite{abrahamsQuantumSpinResonance2026}.
+The most prominent example, however, is gravitational wave detection in projects such as LIGO and Virgo \cite{kimbleConversionConventionalGravitationalwave2001, ganapathyBroadbandQuantumEnhancement2023}, 
+where quantum squeezing has been used to reduce quantum noise and surpass the quantum limit, enabling
+broadband sensitivity improvements and more precise measurements of spacetime distortions \cite{jiaSqueezingQuantumNoise2024}.
+In all these settings, the achievable precision directly determines the performance of the corresponding technology.
+
+Due to their quantum mechanical nature, parameters of interest do not correspond to quantum observables and therefore cannot be measured directly, either in principle or due to experimental impediments \cite{parisQuantumEstimationQuantum2008a}.
+Thus, measurements must be performed indirectly, inferring the value of the quantity of interest by inspecting a set of data coming from the measurement of a different observable \cite{parisQuantumEstimationQuantum2008a}. 
+The workflow is described in Figure \ref{fig:qm_flowchart}: we prepare a parameterized circuit, measure it according to a readout observable and estimate the parameter classically 
+\cite{liuQuantumFisherInformation2020a, parisQuantumEstimationQuantum2008a}.
+
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{fig/qm.png}
+\caption{
+    Schematic of a quantum metrological process, which contains four steps (1) preparation of probe state; (2) parameter encoding; (3) measurement; (4) classical estimation. Adapted from \cite{liuQuantumFisherInformation2020a}.
+}\label{fig:qm_flowchart}
+\end{figure}
+
+It is known that harnessing quantum effects such as superposition and entanglement allows for an improvement in precision 
+when compared to classical measurement techniques \cite{giovannettiQuantumMetrology2006, giovannettiAdvancesQuantumMetrology2011, pezzeQuantumMetrologyNonclassical2018, kokQuantumLithographyEntanglement2004, koflerQuantumInformationa, koflerQuantumMetrology}. This potential improvement is commonly referred to as the \textit{quantum advantage} \cite{preskillQuantumComputingEntanglement2012}.
+In particular, entangled quantum states allow measurement sensitivities that scale more favorably with 
+the number of resources (e.g., probes or entangled particles)
+and number of measurement repetitions
+of the quantum circuit \cite{koflerQuantumInformationa, koflerQuantumMetrology}.
+
+This insight relies on the Cramér-Rao lower bound (CRB) from information science, which establishes a lower bound on the precision 
+with which a parameter can be estimated \cite{braunsteinStatisticalDistanceGeometry1994,braunsteinGeneralizedUncertaintyRelations1996, cramer1946mathematical}.
+The CRB is formulated in terms of the Fisher information, a quantity that measures how much information a random variable carries 
+about an unknown parameter of a probability distribution \cite{fisherMathematicalFoundationsTheoretical1922, cramer1946mathematical}. 
+Both concepts admit natural extensions to the quantum domain, leading to the quantum Cramér-Rao lower bound (QCRB) and the quantum 
+Fisher information (QFI) \cite{braunsteinStatisticalDistanceGeometry1994, braunsteinGeneralizedUncertaintyRelations1996, giovannettiQuantumMetrology2006, giovannettiAdvancesQuantumMetrology2011}.
+However, like many ideas in statistical estimation theory, both the classical CRB and its quantum counterpart
+are derived under asymptotic assumptions \cite{giovannettiQuantumMetrology2006}.
+Consequently, the performance improvements predicted in the quantum setting are rigorously guaranteed only in the limit 
+of large numbers of probes or measurements \cite{giovannettiQuantumMetrology2006,giovannettiAdvancesQuantumMetrology2011}.
+
+In practice, however, available resources are always finite, 
+quantum experiments are constrained by limited circuit depth, coherence times, and a finite number of measurements.
+Under resource constraints, it is not immediately obvious that these theoretical results hold.
+In the following, we will examine strategies for quantum metrology under realistic conditions in an idealized model,
+thus demonstrating that a quantum advantage is not only a matter of theoretical possibility but potentially practical,
+by providing an advantage in an idealized model.
+This is an often-overlooked but essential insight needed for connecting fundamental science and future quantum technologies.
+% \section{Problem Statement}
+% \label{sec:introduction:rq}
+% Most theoretical results in quantum metrology are derived in asymptotic regimes, where resources such as the number of qubits, parameterized
+% phase gates, or repeated measurements are assumed to be arbitrarily large. In this idealized
+% setting, quantum-enhanced protocols -- especially those exploiting entanglement -- are provably superior to classical strategies and attain optimal
+% precision scaling \cite{giovannettiQuantumMetrology2006,giovannettiAdvancesQuantumMetrology2011}. 
+% In practice, however, available resources are always finite. 
+% As a result, asymptotically optimal strategies do not necessarily remain optimal when only a fixed experimental budget is available.
+The mismatch between asymptotic theory and practical limitations motivates the central research question of this thesis:
+
+\begin{quote}
+    Within an ideal noiseless GHZ phase-estimation model and a realistic resource measure $C=Nm$, how do the evaluated fixed and adaptive strategies compare,
+    and how does their performance depend on the target accucary and prior interval.
+    % What is the optimal quantum metrology strategy under finite resource constraints, and how does this optimal strategy depend 
+    % on the required estimation precision?
+\end{quote}
+
+
+% \section{Outline}
+% \label{sec:introduction:outline}
+To address the research question, we begin by introducing the basic elements of quantum computing relevant to this work,
+including qubits, quantum gates, and measurement procedures (Section \ref{sec:theory:preliminaries}).
+We then introduce the canonical quantum metrology protocols, the separable and the maximally entangled strategy 
+(Sections \ref{sec:theory:separable} and \ref{sec:theory:entangled}), and compare them in an idealized setting to illustrate the origin of quantum advantage 
+(Section \ref{sec:theory:numerical-results}).
+Subsequently, we review the established theory in Section \ref{sec:theory:qcrb} and connect it to our findings.
+
+We then turn to a finite-resource setting.
+After introducing the concrete simulation setup in Section \ref{sec:methodology}, including both a low-precision ($\epsilon=10^{-3}$) and 
+a high-precision ($\epsilon\leq 10^{-4}$) regime, we investigate a range of strategies based on the entangled protocol, including adaptive two-phase approaches (Section \ref{sec:results}).
+
+Finally, in Section \ref{sec:conclusion}, we summarize and compare our results in order to 
+answer the research question.
+
+%% 
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

@@ -1,0 +1,85 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% 
+\cleardoubleoddpage%  Make sure to start each chapter on a new odd page
+\chapter{Conclusion and Outlook}
+\label{sec:conclusion}
+This work addresses the research question of optimal quantum metrology under finite resource constraints 
+and shows that the answer depends strongly on the available budget, the width of the parameter distribution, 
+and the required estimation precision.
+
+We demonstrate the quantum advantage of maximally entangled states over separable protocols. 
+Analytically, we show that entanglement improves achievable precision from the standard quantum limit 
+to the Heisenberg limit, and we confirm these findings through numerical simulations.
+We then develop two-phase adaptive strategies based on the maximally entangled protocol. 
+In these schemes, the first phase estimates the optimal number of $U(\phi)$ gates $N$, 
+which is then used in the second phase to measure the phase parameter with improved efficiency.
+
+In the first setting (fixed budget of $10\,000$, low precision $\epsilon=10^{-3}$; Section \ref{sec:results:low-prec:summary}),
+the convergence rate achieved within the budget improved only modestly over the baseline Brute Force algorithm (Algorithm \ref{alg:brute-force}).
+Reverse Engineering (Algorithm \ref{alg:reverse-engineering}) attained the highest convergence rate ($60.3\%$ versus $56.2\%$ for the baseline),
+linear search essentially tied the baseline, and binary search fell behind, as its costly initial exploration phase does not pay off at such a low budget.
+
+Under the second metric --- the budget required for more than $90\%$ of runs to converge --- the picture is more favorable to the adaptive protocols.
+Already at low precision ($\epsilon=10^{-3}$), Reverse Engineering needs about $1.23\times$ less budget than the baseline (linear search roughly ties it, while binary search still lags).
+For the fixed prior $\phi \sim \mathcal U(0.01,0.1)$, all three adaptive strategies beat the baseline once $\epsilon = 10^{-4}$, 
+and the advantage grows as the precision requirement tightens,
+plateauing at roughly $1.72\times$ for Reverse Engineering. A tighter tolerance rewards the larger phase-gate count $N$ that the adaptive search selects,
+which makes Reverse Engineering the clear winner in this narrow-prior regime.
+
+When $\phi$ instead spans a broad dynamic range, from very small ($\phi\approx 10^{-2}$) up to large values ($\phi\approx \pi/2$), the ranking changes.
+Reverse Engineering's single, coarse initial estimate breaks down when $N_\text{min}$ is small, capping its convergence rate regardless of budget,
+whereas linear search remains robust and dominates at every budget. Linear search is therefore the strategy of choice for broad priors.
+
+% These results show that the adaptive protocols can provide improvements that are directly relevant
+% for real-world implementations of quantum metrology, in particular when high precision is required or the distribution of $\phi$ spans a wide dynamic range.
+These results suggest that adaptive protocols can be relevant for resource-constrained quantum metrology, 
+especially in regimes where high precision is required or where the prior distribution of $\phi$ spans a wide dynamic range.
+
+For future work, several directions are promising.
+In this work we focused exclusively on a local, frequentist perspective;
+a global Bayesian approach may provide additional insights.
+Hervas et al. \cite{hervasQuantumCramerRaoBound2025} have extended the quantum Cramér-Rao bound to a global setting,
+which could serve as a starting point for such studies.
+Additionally, a Bayesian approach could circumvent a major issue in the exploration phase of the adaptive algorithms.
+Each protocol is limited by the fact that the estimator $\hat\phi$ is only valid under the condition $N\hat\phi < \pi /2$, meaning that 
+estimates, where this condition is not fulfilled (for example if $N$ was chosen too large), have to be discarded.
+The likelihood $p(D \mid \phi)$, where $D$ corresponds to the observed data, however, is not limited by this problem.
+Using the likelihood and Bayesian inference, we can sequentially update our belief about the distribution of $\phi$ without having to throw away any
+expensively simulated information. 
+This would especially benefit sequential algorithms like Linear search and Binary search (Algorithms \ref{alg:linear-search} and \ref{alg:binary-search}).
+
+Second, the problem of multiparameter estimation could be explored.
+The Holevo quantum Cramér-Rao bound, as described by Sidhu et al. \cite{sidhuTightBoundsSimultaneous2021} 
+provides a rigorous framework for simultaneous estimation of incompatible parameters.
+
+Third, it may be valuable to frame the adaptive optimization of circuit parameters as
+a reinforcement learning task. Such an approach could be particularly useful 
+because the optimal parameters can change dynamically during a single execution of the algorithm, 
+depending on intermediate measurement outcomes. Modeling the problem in this way 
+would allow the algorithm to adapt to these variations in real time because RL naturally 
+handles sequential decision-making under uncertainty.
+A trained agent could even combine strategies: for a broad $\phi$ distribution, 
+it might employ linear search, while for a narrow distribution, it could use the Reverse Engineering approach.
+
+
+Finally, experimental validation of these algorithms in a laboratory setting would
+be crucial to confirm their practical performance, as unforeseen challenges may arise
+in real-world implementations.
+In practice, experimentally feasible states such as NOON states \cite{raoHighPerformanceNOONState2024,koflerQuantumMetrology, tothQuantumMetrologyQuantum2014} 
+and less exotic states, such as squeezed states are used in a Mach-Zehnder interferometer to perform accurate phase measurements instead of GHZ states 
+\cite{kokQuantumLithographyEntanglement2004}. 
+Because in an experiment we cannot rely on the maximally entangled GHZ state that we have used throughout for each adaptive strategy, we could instead
+build the adaptive strategies on the separable protocol. The advantage over a separable ``brute force'' baseline could be even greater there,
+and might even approach the performance of NOON states.
+
+
+% Overall, this work demonstrates the potential of adaptive entangled protocols for efficient quantum phase estimation 
+% and sets the stage for both theoretical extensions and experimental validation.
+Overall, this work demonstrates that adaptive choice of the phase-gate count $N$ can substantially reduce the required budget in 
+idealized finite-resource quantum-metrology simulations, with the best strategy depending on the prior width and target precision.
+These conclusions are obtained in an ideal noiseless model. 
+Including decoherence, imperfect gates, state-preparation cost, 
+and measurement errors may change the absolute budgets and could also affect the ranking of the algorithms.
+
+%% 
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

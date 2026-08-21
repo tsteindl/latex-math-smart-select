@@ -1,0 +1,32 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% 
+%% Abstract of your thesis in default document language
+%% 
+
+\cleardoubleoddpage%  Make sure to start abstract on a new odd page
+\begin{abstract*}
+Quantum metrology studies how quantum effects enable high-resolution measurements of physical parameters.
+Quantum entanglement can improve measurement precision beyond what is achievable with classical strategies, 
+as characterized by the quantum Cramér-Rao bound (QCRB) and the quantum Fisher information (QFI).
+We first present representative separable and entangled protocols and analyze their asymptotic precision scaling.
+We then move beyond the asymptotic regime and consider a realistic resource-constrained setting, 
+where each experiment uses a finite number of parameterized phase gates ($N$) and circuit repetitions ($m$).
+Building on the maximally entangled protocol, we propose several procedures for estimating an unknown parameter $\phi$ under these constraints.
+These two-phase procedures allocate part of the available budget to an initial exploration phase, 
+followed by experiments in which circuit parameters  ---  most notably the number of parameterized phase gates $N$  --- 
+are adaptively adjusted.
+We present multiple strategies to determine $N$ including linear search, binary search and ``Reverse Engineering''.
+and compare them in an idealised setting,
+assuming a uniformly distributed phase $\phi\sim\mathcal{U}(\phi_\text{min}, \phi_\text{max})$ for pre-determined $\phi_\text{min}$ and $\phi_\text{max}$.
+For low-precision requirements ($\epsilon=10^{-3}$) only Reverse Engineering can provide an improvement over
+the maximally entangled baseline.
+However, for higher precision ($\epsilon\leq 10^{-4}$) the advantage of the adaptive algorithms continues to increase,
+requiring up to approximately $1.7\times$ less budget to achieve the same reliability.
+For narrow distributions concentrated at small values of  $\phi$, ``Reverse Engineering'' provides a substantial advantage over the baseline and 
+dominates all other algorithms.
+In contrast, for broad distributions spanning a wide dynamic range of $\phi$
+(e.g. in sensing applications with large parameter uncertainty), linear search is the most effective strategy.
+\end{abstract*}
+
+%% 
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
