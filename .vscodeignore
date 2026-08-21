@@ -3,6 +3,7 @@
 .vscode/**
 src/**
 test/**
+tmp/**
 node_modules/**
 *.vsix
 esbuild.mjs

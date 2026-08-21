@@ -5,6 +5,7 @@
 /*.tgz
 /*.tsbuildinfo
 /coverage/
+/tmp/
 
 # VS Code integration-test installations and profiles
 /.vscode-test/

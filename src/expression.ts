@@ -119,7 +119,6 @@ const RELATION_COMMANDS = new Set([
   'le',
   'leq',
   'll',
-  'mid',
   'models',
   'ne',
   'neq',
@@ -155,6 +154,7 @@ const LOGICAL_COMMANDS = new Set([
   'longleftrightarrow',
   'longrightarrow',
   'lor',
+  'mid',
   'rightarrow',
   'vee',
   'wedge'
@@ -451,7 +451,7 @@ class ExpressionBuilder {
       }
 
       const operatorChildren = item.node ? [item.node] : []
-      const children = left.kind === 'operation' && left.operationGroup === item.group
+      const children = left.kind === 'operation' && left.operationGroup === item.group && item.group !== 'relation'
         ? [...left.children, ...operatorChildren, right]
         : [left, ...operatorChildren, right]
       left = nodeWithChildren('operation', mergeSpans(left.span, right.span), children, 'atom', item.group)
@@ -554,6 +554,13 @@ class ExpressionBuilder {
         const argument = this.buildArgument(node.arg, true)
         return expression(nodeWithChildren('wrapper', location, argument ? [argument] : [], 'atom'))
       }
+      case 'command.label': {
+        if (!location) {
+          return undefined
+        }
+        const key = this.commandArgumentContentSpan(location)
+        return expression(nodeWithChildren('wrapper', location, key ? [leaf(key)] : [], 'atom'))
+      }
       case 'arg.group':
       case 'arg.optional': {
         const argument = this.buildArgument(node, false)
@@ -595,7 +602,6 @@ class ExpressionBuilder {
         return location ? expression(leaf(location)) : undefined
       case 'command.def':
       case 'command.href':
-      case 'command.label':
       case 'command.url':
       case 'env.lstlisting':
       case 'env.minted':
@@ -624,6 +630,27 @@ class ExpressionBuilder {
     const localStart = location.start - this.baseOffset
     const match = /^\\(?:[A-Za-z@]+\*?|[^\r\n])/.exec(this.source.slice(localStart))
     return span(location.start, Math.min(location.end, location.start + (match?.[0].length ?? 1)))
+  }
+
+  private commandArgumentContentSpan(location: Span): Span | undefined {
+    const localStart = location.start - this.baseOffset
+    const localEnd = location.end - this.baseOffset
+    const source = this.source.slice(localStart, localEnd)
+    const opening = source.indexOf('{')
+    const closing = source.lastIndexOf('}')
+    if (opening < 0 || closing <= opening) {
+      return undefined
+    }
+
+    let start = location.start + opening + 1
+    let end = location.start + closing
+    while (start < end && /\s/.test(this.source[start - this.baseOffset] ?? '')) {
+      start += 1
+    }
+    while (end > start && /\s/.test(this.source[end - this.baseOffset - 1] ?? '')) {
+      end -= 1
+    }
+    return span(start, end)
   }
 
   private locationSpan(location: latexParser.Location | undefined): Span | undefined {

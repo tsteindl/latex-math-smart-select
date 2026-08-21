@@ -110,6 +110,43 @@ describe('LaTeX math selection chains', () => {
     expect(textChain(source, 'c')).toEqual(['c', 'a+b=c', String.raw`a+b=c\land d`, source])
   })
 
+  it('applies precedence on both sides of literal and command relations', () => {
+    const literal = String.raw`$a+b<c\cdot d$`
+    expect(textChain(literal, 'a')).toEqual(['a', 'a+b', String.raw`a+b<c\cdot d`, literal])
+    expect(textChain(literal, 'c')).toEqual(['c', String.raw`c\cdot d`, String.raw`a+b<c\cdot d`, literal])
+
+    const command = String.raw`$x_i\leq y+z$`
+    expect(textChain(command, 'i')).toEqual(['i', 'x_i', String.raw`x_i\leq y+z`, command])
+    expect(textChain(command, 'y')).toEqual(['y', 'y+z', String.raw`x_i\leq y+z`, command])
+  })
+
+  it('keeps comparisons selectable on each side of a conditional mid', () => {
+    const source = String.raw`$|a-b|<\epsilon\mid N\phi<\pi/2$`
+    expect(textChain(source, 'N')).toEqual([
+      'N',
+      String.raw`N\phi`,
+      String.raw`N\phi<\pi/2`,
+      String.raw`|a-b|<\epsilon\mid N\phi<\pi/2`,
+      source
+    ])
+  })
+
+  it('selects label and reference keys without their braces', () => {
+    const source = String.raw`\begin{align} \label{eq:proba-safeguard}
+\mathbb{P}\!\left(\hat\phi_\text{acc} \leq \phi_1\right) = \alpha.
+\end{align}`
+    const chain = textChain(source, 'eq:proba-safeguard')
+    expect(chain[0]).toBe('eq:proba-safeguard')
+    expect(chain[1]).toBe(String.raw`\label{eq:proba-safeguard}`)
+    expect(chain.at(-1)).toBe(source)
+
+    const outsideMath = String.raw`See \eqref{eq:proba-safeguard}.`
+    expect(textChain(outsideMath, 'eq:proba-safeguard').slice(0, 2)).toEqual([
+      'eq:proba-safeguard',
+      String.raw`\eqref{eq:proba-safeguard}`
+    ])
+  })
+
   it('keeps unknown macros opaque while selecting their arguments', () => {
     const source = String.raw`$\mystery{a+b}$`
     expect(textChain(source, 'a')).toEqual(['a', 'a+b', String.raw`\mystery{a+b}`, source])

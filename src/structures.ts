@@ -18,6 +18,8 @@ interface BalancedArgument {
   readonly contentEnd: number
 }
 
+const KEY_ARGUMENT_COMMANDS = new Set(['autoref', 'cref', 'eqref', 'label', 'ref'])
+
 function skipComment(text: string, offset: number): number {
   const newline = text.indexOf('\n', offset + 1)
   return newline < 0 ? text.length : newline + 1
@@ -116,6 +118,26 @@ function readCaption(text: string, offset: number): LatexStructure | undefined {
   }
 }
 
+function readKeyArgumentMacro(text: string, offset: number): LatexStructure | undefined {
+  const commandEnd = skipControlSequence(text, offset)
+  const command = text.slice(offset + 1, commandEnd)
+  if (!KEY_ARGUMENT_COMMANDS.has(command)) {
+    return undefined
+  }
+
+  const argumentOffset = skipTrivia(text, commandEnd)
+  const argument = readBalancedArgument(text, argumentOffset, '{')
+  if (!argument) {
+    return undefined
+  }
+  return {
+    kind: 'macro',
+    name: command,
+    outer: span(offset, argument.outerEnd),
+    content: span(argument.contentStart, argument.contentEnd)
+  }
+}
+
 export function findLatexStructures(text: string): LatexStructure[] {
   const structures: LatexStructure[] = []
   const environmentStack: OpenEnvironment[] = []
@@ -178,6 +200,10 @@ export function findLatexStructures(text: string): LatexStructure[] {
     const caption = readCaption(text, offset)
     if (caption) {
       structures.push(caption)
+    }
+    const keyArgument = readKeyArgumentMacro(text, offset)
+    if (keyArgument) {
+      structures.push(keyArgument)
     }
     offset = skipControlSequence(text, offset)
   }
