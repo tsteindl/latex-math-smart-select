@@ -95,6 +95,14 @@ async function selectionTexts(document: vscode.TextDocument, offset: number): Pr
 }
 
 async function verifyStructuralSelection(): Promise<void> {
+  const textSubscript = String.raw`$N_\text{guess}$`
+  const textSubscriptDocument = await vscode.workspace.openTextDocument({ language: 'latex', content: textSubscript })
+  assertSubsequence(await selectionTexts(textSubscriptDocument, textSubscript.indexOf('N')), [
+    'N',
+    String.raw`N_\text{guess}`,
+    textSubscript
+  ], 'text-subscript provider hierarchy')
+
   const theorem = String.raw`\begin{theorem}
 \begin{align}
 a+b\cdot c^2

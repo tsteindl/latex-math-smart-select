@@ -45,6 +45,16 @@ describe('LaTeX math selection chains', () => {
     expect(textChain(source, 'i')).toEqual(['i', 'x_i', 'x_i^2', source])
   })
 
+  it('selects a text subscript before the enclosing math delimiters', () => {
+    const source = String.raw`$N_\text{guess}$`
+    expect(textChain(source, 'N')).toEqual(['N', String.raw`N_\text{guess}`, source])
+    expect(textChain(source, 'guess')).toEqual(['guess', String.raw`\text{guess}`, String.raw`N_\text{guess}`, source])
+
+    const escaped = String.raw`$N\_\text{guess}$`
+    expect(textChain(escaped, 'N')).toEqual(['N', escaped.slice(1, -1), escaped])
+    expect(textChain(escaped, 'guess')).toEqual(['guess', String.raw`\text{guess}`, escaped.slice(1, -1), escaped])
+  })
+
   it('handles roots and nested macro arguments', () => {
     const root = String.raw`$\sqrt{x+1}$`
     expect(textChain(root, 'x')).toEqual(['x', 'x+1', String.raw`\sqrt{x+1}`, root])

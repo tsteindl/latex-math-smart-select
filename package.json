@@ -2,7 +2,7 @@
   "name": "latex-math-smart-select",
   "displayName": "LaTeX Math Smart Select",
   "description": "AST-aware Expand Selection for mathematical and structural LaTeX.",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "publisher": "local",
   "private": true,
   "license": "UNLICENSED",
@@ -48,7 +48,7 @@
     "test:smoke": "node esbuild.mjs && node esbuild.mjs --smoke && node test/run-smoke.mjs",
     "test:smoke:workshop": "node esbuild.mjs && node esbuild.mjs --smoke && node test/run-smoke.mjs --with-latex-workshop",
     "vscode:prepublish": "npm run check && npm run test && npm run compile",
-    "package": "vsce package --out latex-math-smart-select-0.0.2.vsix"
+    "package": "vsce package --out latex-math-smart-select-0.0.3.vsix"
   },
   "dependencies": {
     "latex-utensils": "7.0.0"
